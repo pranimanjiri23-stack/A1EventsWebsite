@@ -1,0 +1,317 @@
+<section class="vendor-app-page">
+  <div class="vendor-app-container">
+    <div class="page-heading">
+      <h1>Apply as a Vendor</h1>
+      <p>Join A1 Events and showcase your business to a wider audience.</p>
+    </div>
+
+    @if (applicationSuccess(); as result) {
+      <div class="success-card">
+        <div class="success-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="m8.5 12.5 2.4 2.4 4.8-4.8"></path>
+          </svg>
+        </div>
+        <h2>Application Submitted!</h2>
+        <p>
+          Thank you, <strong>{{ result.businessName }}</strong>. Your vendor profile
+          (#{{ result.vendorId }}) has been registered and applied to
+          <strong>{{ result.eventName }}</strong>.
+        </p>
+
+        <div class="success-actions">
+          @if (preselectedEventId(); as evId) {
+            <a [routerLink]="['/events', evId]" class="primary-btn">Back to Event</a>
+          }
+          <a routerLink="/" class="secondary-btn">Go to Home</a>
+        </div>
+      </div>
+    } @else {
+      <div class="application-card">
+        <!-- 3-Step Stepper -->
+        <ol class="stepper" aria-label="Application progress">
+          <li
+            class="step-item"
+            [class.active]="currentStep() === 1"
+            [class.completed]="currentStep() > 1"
+          >
+            <span class="step-badge">1</span>
+            <span class="step-label">Business Details</span>
+          </li>
+          <li class="step-divider" aria-hidden="true"></li>
+          <li
+            class="step-item"
+            [class.active]="currentStep() === 2"
+            [class.completed]="currentStep() > 2"
+          >
+            <span class="step-badge">2</span>
+            <span class="step-label">Category &amp; Services</span>
+          </li>
+          <li class="step-divider" aria-hidden="true"></li>
+          <li class="step-item" [class.active]="currentStep() === 3">
+            <span class="step-badge">3</span>
+            <span class="step-label">Review &amp; Submit</span>
+          </li>
+        </ol>
+
+        @if (optionsError()) {
+          <div class="alert-error" role="alert">
+            {{ optionsError() }}
+          </div>
+        }
+
+        @if (submitError()) {
+          <div class="alert-error" role="alert">
+            {{ submitError() }}
+          </div>
+        }
+
+        <form [formGroup]="form" (ngSubmit)="submitApplication()" novalidate>
+          <!-- STEP 1: Business Details -->
+          @if (currentStep() === 1) {
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="businessName">Business Name <span class="req">*</span></label>
+                <input
+                  id="businessName"
+                  type="text"
+                  formControlName="businessName"
+                  placeholder="Enter business name"
+                  [class.invalid]="hasError('businessName', 1)"
+                />
+                @if (hasError('businessName', 1)) {
+                  <span class="field-error">Business name must be 2–200 characters.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="contactPerson">Contact Person <span class="req">*</span></label>
+                <input
+                  id="contactPerson"
+                  type="text"
+                  formControlName="contactPerson"
+                  placeholder="Enter contact person name"
+                  [class.invalid]="hasError('contactPerson', 1)"
+                />
+                @if (hasError('contactPerson', 1)) {
+                  <span class="field-error">Contact person must be 2–150 characters.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="phone">Phone <span class="req">*</span></label>
+                <input
+                  id="phone"
+                  type="tel"
+                  formControlName="phone"
+                  placeholder="Enter phone number"
+                  [class.invalid]="hasError('phone', 1)"
+                />
+                @if (hasError('phone', 1)) {
+                  <span class="field-error">Phone number is required (max 20 characters).</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="email">Email <span class="req">*</span></label>
+                <input
+                  id="email"
+                  type="email"
+                  formControlName="email"
+                  placeholder="Enter email address"
+                  [class.invalid]="hasError('email', 1)"
+                />
+                @if (hasError('email', 1)) {
+                  <span class="field-error">Enter a valid email address.</span>
+                }
+              </div>
+
+              <div class="form-field full">
+                <label for="description">Description</label>
+                <textarea
+                  id="description"
+                  rows="4"
+                  formControlName="description"
+                  placeholder="Tell us about your business..."
+                  [class.invalid]="hasError('description', 1)"
+                ></textarea>
+                @if (hasError('description', 1)) {
+                  <span class="field-error">Description cannot exceed 1000 characters.</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="button" class="secondary-btn" (click)="cancel()">Cancel</button>
+              <button type="button" class="primary-btn" (click)="goToNextStep()">Next</button>
+            </div>
+          }
+
+          <!-- STEP 2: Category & Services -->
+          @if (currentStep() === 2) {
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="categoryId">Category <span class="req">*</span></label>
+                <select
+                  id="categoryId"
+                  formControlName="categoryId"
+                  [class.invalid]="hasError('categoryId', 2)"
+                >
+                  <option [ngValue]="0">
+                    {{ isLoadingOptions() ? 'Loading categories...' : 'Select a category' }}
+                  </option>
+                  @for (cat of categories(); track cat.id) {
+                    <option [ngValue]="cat.id">{{ cat.name }}</option>
+                  }
+                </select>
+                @if (hasError('categoryId', 2)) {
+                  <span class="field-error">Please select a vendor category.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="eventId">Event <span class="req">*</span></label>
+                <select
+                  id="eventId"
+                  formControlName="eventId"
+                  [class.invalid]="hasError('eventId', 2)"
+                >
+                  <option [ngValue]="0">Select an event</option>
+                  @for (ev of events(); track ev.id) {
+                    <option [ngValue]="ev.id">{{ ev.name }}</option>
+                  }
+                </select>
+                @if (hasError('eventId', 2)) {
+                  <span class="field-error">Please select the event you are applying for.</span>
+                }
+              </div>
+
+              <div class="form-field full">
+                <label for="logoUrl">Logo URL (optional)</label>
+                <input
+                  id="logoUrl"
+                  type="url"
+                  formControlName="logoUrl"
+                  placeholder="https://example.com/logo.png"
+                  [class.invalid]="hasError('logoUrl', 2)"
+                />
+                @if (hasError('logoUrl', 2)) {
+                  <span class="field-error">Enter a valid http:// or https:// URL.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="websiteUrl">Website URL (optional)</label>
+                <input
+                  id="websiteUrl"
+                  type="url"
+                  formControlName="websiteUrl"
+                  placeholder="https://yourbusiness.com"
+                  [class.invalid]="hasError('websiteUrl', 2)"
+                />
+                @if (hasError('websiteUrl', 2)) {
+                  <span class="field-error">Enter a valid http:// or https:// URL.</span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label for="instagramUrl">Instagram URL (optional)</label>
+                <input
+                  id="instagramUrl"
+                  type="url"
+                  formControlName="instagramUrl"
+                  placeholder="https://instagram.com/yourhandle"
+                  [class.invalid]="hasError('instagramUrl', 2)"
+                />
+                @if (hasError('instagramUrl', 2)) {
+                  <span class="field-error">Enter a valid http:// or https:// URL.</span>
+                }
+              </div>
+            </div>
+
+            <div class="form-footer">
+              <button type="button" class="secondary-btn" (click)="goToPreviousStep()">Back</button>
+              <button type="button" class="primary-btn" (click)="goToNextStep()">Next</button>
+            </div>
+          }
+
+          <!-- STEP 3: Review & Submit -->
+          @if (currentStep() === 3) {
+            <div class="review-box">
+              <h2>Review Your Application</h2>
+
+              <dl class="review-grid">
+                <div class="review-item">
+                  <dt>Business Name</dt>
+                  <dd>{{ form.controls.businessName.value }}</dd>
+                </div>
+                <div class="review-item">
+                  <dt>Contact Person</dt>
+                  <dd>{{ form.controls.contactPerson.value }}</dd>
+                </div>
+                <div class="review-item">
+                  <dt>Phone</dt>
+                  <dd>{{ form.controls.phone.value }}</dd>
+                </div>
+                <div class="review-item">
+                  <dt>Email</dt>
+                  <dd>{{ form.controls.email.value }}</dd>
+                </div>
+                <div class="review-item">
+                  <dt>Category</dt>
+                  <dd>{{ selectedCategoryName() }}</dd>
+                </div>
+                <div class="review-item">
+                  <dt>Applying for Event</dt>
+                  <dd>{{ selectedEventName() }}</dd>
+                </div>
+                <div class="review-item full">
+                  <dt>Description</dt>
+                  <dd>{{ form.controls.description.value || 'Not provided' }}</dd>
+                </div>
+                @if (form.controls.logoUrl.value) {
+                  <div class="review-item full">
+                    <dt>Logo URL</dt>
+                    <dd>{{ form.controls.logoUrl.value }}</dd>
+                  </div>
+                }
+                @if (form.controls.websiteUrl.value) {
+                  <div class="review-item">
+                    <dt>Website</dt>
+                    <dd>{{ form.controls.websiteUrl.value }}</dd>
+                  </div>
+                }
+                @if (form.controls.instagramUrl.value) {
+                  <div class="review-item">
+                    <dt>Instagram</dt>
+                    <dd>{{ form.controls.instagramUrl.value }}</dd>
+                  </div>
+                }
+              </dl>
+            </div>
+
+            <div class="form-footer">
+              <button
+                type="button"
+                class="secondary-btn"
+                (click)="goToPreviousStep()"
+                [disabled]="isSubmitting()"
+              >
+                Back
+              </button>
+              <button type="submit" class="primary-btn" [disabled]="isSubmitting()">
+                @if (isSubmitting()) {
+                  <span class="spinner" aria-hidden="true"></span>
+                  Submitting...
+                } @else {
+                  Submit Application
+                }
+              </button>
+            </div>
+          }
+        </form>
+      </div>
+    }
+  </div>
+</section>

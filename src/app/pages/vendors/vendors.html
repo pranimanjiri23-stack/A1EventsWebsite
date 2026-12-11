@@ -1,0 +1,89 @@
+<section class="vendors-directory-page">
+  <div class="vendors-directory-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <span class="section-badge">TRUSTED PARTNERS</span>
+        <h1>Our <span>Vendors</span></h1>
+        <p>
+          Discover published vendors ready to bring food, decor, music, and services to your events.
+        </p>
+      </div>
+
+      <!-- <a routerLink="/vendor-application" class="apply-cta-btn">
+        Apply as Vendor
+      </a> -->
+    </div>
+
+    <!-- Search & Category Filter -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input type="search" placeholder="Search vendors by name or category..." [value]="searchTerm()"
+          (input)="onSearchInput($event)" aria-label="Search vendors" />
+      </div>
+
+      <select class="category-select" [value]="selectedCategoryId()" (change)="onCategoryChange($event)"
+        aria-label="Filter by category">
+        <option [value]="0">All Categories</option>
+        @for (cat of categories(); track cat.id) {
+        <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+    </div>
+
+    @if (isLoading()) {
+    <div class="state-card">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <p>Loading our vendors...</p>
+    </div>
+    } @else if (errorMessage()) {
+    <div class="state-card error">
+      <p>{{ errorMessage() }}</p>
+      <button type="button" class="retry-btn" (click)="loadPublishedVendors()">Try Again</button>
+    </div>
+    } @else if (filteredVendors().length === 0) {
+    <div class="state-card">
+      <h3>No published vendors found</h3>
+      <p>Try adjusting your search or category filter.</p>
+    </div>
+    } @else {
+    <div class="vendors-grid">
+      @for (vendor of filteredVendors(); track vendor.id) {
+      <article class="vendor-card" (click)="openVendorProfile(vendor.id, $event)">
+        <div class="vendor-media">
+          @if (vendor.logoUrl) {
+          <img [src]="vendor.logoUrl" [alt]="vendor.businessName" loading="lazy" />
+          } @else {
+          <div class="vendor-media-placeholder" aria-hidden="true">
+            <span class="initials-badge">{{ getInitials(vendor.businessName) }}</span>
+          </div>
+          }
+        </div>
+
+        <div class="vendor-body">
+          <h3>
+            <a [routerLink]="['/vendors', vendor.id]" class="vendor-title-link">
+              {{ vendor.businessName }}
+            </a>
+          </h3>
+          <span class="vendor-category">{{ vendor.categoryName }}</span>
+          <p>
+            {{ vendor.description || 'Explore this vendor profile for services and contact details.' }}
+          </p>
+
+          <div class="vendor-footer">
+            <a [routerLink]="['/vendors', vendor.id]" class="view-profile-btn">
+              View Profile
+            </a>
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </div>
+</section>

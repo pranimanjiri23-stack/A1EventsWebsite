@@ -5,6 +5,11 @@ import { DatePipe } from '@angular/common';
 
 import { EventService } from '../../features/public/events/services/event.service';
 import { Event } from '../../features/public/events/models/event.model';
+import {
+  formatEventTime,
+  getTodayDateString,
+  isPublicEventStatus
+} from '../../features/public/events/utils/event-time.util';
 
 @Component({
   selector: 'app-home',
@@ -39,23 +44,15 @@ export class HomeComponent implements OnInit {
 
         console.log('Events API response:', response);
 
-        const today = this.getTodayDate();
+        const today = getTodayDateString();
 
         const upcomingEvents = response
-          .filter(event =>
-            event.status?.toLowerCase() === 'published' &&
-            event.eventDate?.substring(0, 10) >= today
-          )
-          .sort((a, b) =>
-            a.eventDate.localeCompare(b.eventDate)
-          )
-          .slice(0, 3);
+          .filter((event) => this.isApprovedUpcoming(event, today))
+          .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 
         this.events.set(upcomingEvents);
 
         this.isLoading.set(false);
-
-        console.log('Upcoming events loaded:', upcomingEvents);
       },
 
       error: (error) => {
@@ -72,14 +69,12 @@ export class HomeComponent implements OnInit {
     });
   }
 
-  private getTodayDate(): string {
+  formatTime(value: string | null | undefined): string {
+    return formatEventTime(value);
+  }
 
-    const today = new Date();
-
-    const year = today.getFullYear();
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const day = String(today.getDate()).padStart(2, '0');
-
-    return `${year}-${month}-${day}`;
+  private isApprovedUpcoming(event: Event, today: string): boolean {
+    const eventDay = event.eventDate?.substring(0, 10) ?? '';
+    return isPublicEventStatus(event.status) && eventDay >= today;
   }
 }

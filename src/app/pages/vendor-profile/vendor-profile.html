@@ -1,0 +1,232 @@
+<section class="vendor-profile-page">
+  <div class="profile-container">
+    @if (backEventId(); as eventId) {
+      <a [routerLink]="['/events', eventId]" class="back-link">
+        <span aria-hidden="true">&larr;</span>
+        Back to Event Details
+      </a>
+    } @else {
+      <a routerLink="/" class="back-link">
+        <span aria-hidden="true">&larr;</span>
+        Back to Home
+      </a>
+    }
+
+    @if (isLoading()) {
+      <div class="state-card">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <p>Loading vendor profile...</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-card error">
+        <h2>Could not load vendor profile</h2>
+        <p>{{ errorMessage() }}</p>
+        <div class="state-actions">
+          <button type="button" class="primary-btn" (click)="retry()">Try Again</button>
+          <a routerLink="/" class="secondary-btn">Return Home</a>
+        </div>
+      </div>
+    } @else if (vendor(); as v) {
+      <!-- Cover & Header Card -->
+      <article class="profile-hero-card">
+        <div class="cover-banner">
+          <div class="cover-pattern"></div>
+        </div>
+
+        <div class="profile-header-body">
+          <div class="profile-avatar-wrap">
+            @if (v.logoUrl) {
+              <img [src]="v.logoUrl" [alt]="v.businessName" class="profile-avatar" />
+            } @else {
+              <div class="profile-avatar placeholder" aria-hidden="true">
+                {{ getInitials(v.businessName) }}
+              </div>
+            }
+          </div>
+
+          <div class="profile-identity">
+            <div class="title-row">
+              <h1>{{ v.businessName }}</h1>
+              <span class="status-pill" [class.published]="v.isPublished">
+                {{ v.isPublished ? 'Published' : 'Registered' }}
+              </span>
+            </div>
+
+            <div class="meta-chips">
+              <span class="meta-chip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                  <circle cx="7" cy="7" r="1.5"></circle>
+                </svg>
+                {{ categoryName() }}
+              </span>
+
+              @if (v.contactPerson) {
+                <span class="meta-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path>
+                  </svg>
+                  {{ v.contactPerson }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <div class="profile-actions">
+            @if (v.email) {
+              <a [href]="'mailto:' + v.email" class="primary-btn">
+                Contact Vendor
+              </a>
+            } @else if (v.phone) {
+              <a [href]="'tel:' + v.phone" class="primary-btn">
+                Contact Vendor
+              </a>
+            }
+            <button type="button" class="secondary-btn" (click)="shareProfile()">
+              {{ copiedLink() ? 'Copied Link!' : 'Share' }}
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tabs Bar -->
+      <div class="tabs-bar" role="tablist" aria-label="Vendor profile sections">
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'about'"
+          [attr.aria-selected]="activeTab() === 'about'"
+          (click)="selectTab('about')"
+        >
+          About
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'services'"
+          [attr.aria-selected]="activeTab() === 'services'"
+          (click)="selectTab('services')"
+        >
+          Services
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'gallery'"
+          [attr.aria-selected]="activeTab() === 'gallery'"
+          (click)="selectTab('gallery')"
+        >
+          Gallery
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="tab-btn"
+          [class.active]="activeTab() === 'reviews'"
+          [attr.aria-selected]="activeTab() === 'reviews'"
+          (click)="selectTab('reviews')"
+        >
+          Reviews
+        </button>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="profile-grid">
+        <div class="main-panel">
+          @switch (activeTab()) {
+            @case ('about') {
+              <h2>About {{ v.businessName }}</h2>
+              <p class="vendor-description">
+                {{ v.description || 'No business description has been provided yet.' }}
+              </p>
+
+              @if (v.logoUrl) {
+                <div class="showcase-media">
+                  <img [src]="v.logoUrl" [alt]="v.businessName" />
+                </div>
+              }
+            }
+
+            @case ('services') {
+              <h2>Services &amp; Category</h2>
+              <div class="service-box">
+                <span class="service-badge">{{ categoryName() }}</span>
+                <p>
+                  {{ v.description || 'Services and offerings details coming soon.' }}
+                </p>
+              </div>
+            }
+
+            @case ('gallery') {
+              <h2>Vendor Gallery</h2>
+              @if (v.logoUrl) {
+                <div class="showcase-media">
+                  <img [src]="v.logoUrl" [alt]="v.businessName" />
+                </div>
+              } @else {
+                <div class="empty-box">
+                  <p>No gallery photos have been added for this vendor yet.</p>
+                </div>
+              }
+            }
+
+            @case ('reviews') {
+              <h2>Customer Reviews</h2>
+              <div class="empty-box">
+                <p>Customer reviews and ratings will appear here soon.</p>
+              </div>
+            }
+          }
+        </div>
+
+        <!-- Contact & Details Sidebar -->
+        <aside class="contact-sidebar">
+          <h3>Contact Details</h3>
+
+          @if (v.contactPerson) {
+            <div class="contact-row">
+              <span class="contact-label">Contact Person</span>
+              <strong>{{ v.contactPerson }}</strong>
+            </div>
+          }
+
+          @if (v.email) {
+            <div class="contact-row">
+              <span class="contact-label">Email</span>
+              <a [href]="'mailto:' + v.email">{{ v.email }}</a>
+            </div>
+          }
+
+          @if (v.phone) {
+            <div class="contact-row">
+              <span class="contact-label">Phone</span>
+              <a [href]="'tel:' + v.phone">{{ v.phone }}</a>
+            </div>
+          }
+
+          @if (v.websiteUrl) {
+            <div class="contact-row">
+              <span class="contact-label">Website</span>
+              <a [href]="v.websiteUrl" target="_blank" rel="noopener noreferrer">
+                {{ v.websiteUrl }}
+              </a>
+            </div>
+          }
+
+          @if (v.instagramUrl) {
+            <div class="contact-row">
+              <span class="contact-label">Instagram</span>
+              <a [href]="v.instagramUrl" target="_blank" rel="noopener noreferrer">
+                {{ v.instagramUrl }}
+              </a>
+            </div>
+          }
+        </aside>
+      </div>
+    }
+  </div>
+</section>

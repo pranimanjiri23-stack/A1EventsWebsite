@@ -1,0 +1,469 @@
+<section class="events-page">
+  <!-- Header Row -->
+  <div class="events-header">
+    <div>
+      <h1>Events</h1>
+      <p>Manage events, review submissions, and publish new events.</p>
+    </div>
+
+    <button type="button" class="add-event-btn" (click)="openAddModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+      Add New Event
+    </button>
+  </div>
+
+  @if (feedbackMessage()) {
+  <div class="feedback-banner" [class]="feedbackTone()" role="status">
+    <span>{{ feedbackMessage() }}</span>
+    <button type="button" class="dismiss-btn" (click)="dismissFeedback()" aria-label="Dismiss message">
+      &times;
+    </button>
+  </div>
+  }
+
+  <!-- Events Table Card -->
+  <div class="events-card">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input type="search" placeholder="Search events by name or location..." [value]="searchTerm()"
+          (input)="onSearchInput($event)" />
+      </div>
+
+      <div class="toolbar-right">
+        <select class="status-select" [value]="statusFilter()" (change)="onStatusFilterChange($event)"
+          aria-label="Filter by status">
+          <option value="All">All Statuses</option>
+          <option value="Published">Published</option>
+          <option value="Draft">Draft</option>
+          <option value="Cancelled">Cancelled</option>
+          <option value="Approved">Approved</option>
+          <option value="Pending">Pending</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+
+        <button type="button" class="refresh-btn" (click)="loadEvents()" [disabled]="isLoading()">
+          Refresh
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+    <div class="state-box">
+      <span class="loader" aria-hidden="true"></span>
+      <span>Loading events...</span>
+    </div>
+    } @else if (loadError()) {
+    <div class="state-box error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="retry-btn" (click)="loadEvents()">Try Again</button>
+    </div>
+    } @else if (filteredEvents().length === 0) {
+    <div class="state-box empty">
+      <h3>No events found</h3>
+      <p>Try adjusting your search or add a new event to get started.</p>
+    </div>
+    } @else {
+    <div class="table-scroll">
+      <table class="events-table">
+        <thead>
+          <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of filteredEvents(); track item.id) {
+          <tr>
+            <td>
+              <div class="event-cell">
+                @if (item.imageUrl) {
+                <img [src]="item.imageUrl" [alt]="item.name" class="event-thumb" loading="lazy" />
+                } @else {
+                <div class="event-thumb placeholder" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+                    <path d="M8 2v4M16 2v4M3 10h18"></path>
+                  </svg>
+                </div>
+                }
+                <div class="event-meta">
+                  <strong>{{ item.name }}</strong>
+                  <span>{{ item.description }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="nowrap">{{ item.eventDate | date:'MMM d, y' }}</td>
+            <td class="nowrap">{{ formatTime(item.startTime) }} - {{ formatTime(item.endTime) }}</td>
+            <td>{{ item.location }}</td>
+            <td>
+              <span class="status-pill" [class]="getStatusClass(item.status)">
+                {{ item.status || 'Pending' }}
+              </span>
+            </td>
+            <td class="actions-col">
+              <div class="action-buttons">
+                <button type="button" class="icon-btn like" title="Approve event" aria-label="Approve event"
+                  [disabled]="updatingStatusId() === item.id" (click)="approveEvent(item)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M7 10v12"></path>
+                    <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn dislike" title="Reject event" aria-label="Reject event"
+                  [disabled]="updatingStatusId() === item.id" (click)="rejectEvent(item)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M17 14V2"></path>
+                    <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn view" title="View vendor applications"
+                  aria-label="View vendor applications" (click)="openApplicationsModal(item)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn edit" title="Edit event" aria-label="Edit event"
+                  (click)="openEditModal(item)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="icon-btn delete" title="Delete event" aria-label="Delete event"
+                  (click)="openDeleteModal(item)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M3 6h18"></path>
+                    <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"></path>
+                    <path d="M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"></path>
+                    <path d="M10 11v6M14 11v6"></path>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </div>
+
+  <!-- Add / Edit Event Modal -->
+  @if (modalOpen()) {
+  <div class="modal-backdrop" (click)="closeEventModal()">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="event-modal-title"
+      (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 id="event-modal-title">
+            {{ editingEventId() !== null ? 'Edit Event' : 'Add New Event' }}
+          </h2>
+          <p>
+            {{
+            editingEventId() !== null
+            ? 'Update the event details below and save your changes.'
+            : 'Fill in the event details below to publish or schedule an event.'
+            }}
+          </p>
+        </div>
+        <button type="button" class="close-modal-btn" (click)="closeEventModal()" aria-label="Close modal">
+          &times;
+        </button>
+      </div>
+
+      <form [formGroup]="eventForm" (ngSubmit)="submitEventForm()" novalidate>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="event-name">Event Name <span class="req">*</span></label>
+            <input id="event-name" type="text" formControlName="name" placeholder="e.g. Winter Wedding Expo 2026"
+              [class.invalid]="hasFieldError('name')" />
+            @if (hasFieldError('name')) {
+            <span class="field-error">Event name must be between 3 and 200 characters.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="event-date">Event Date <span class="req">*</span></label>
+            <input id="event-date" type="date" formControlName="eventDate"
+              [class.invalid]="hasFieldError('eventDate')" />
+            @if (hasFieldError('eventDate')) {
+            <span class="field-error">Event date is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="event-location">Location <span class="req">*</span></label>
+            <input id="event-location" type="text" formControlName="location" placeholder="e.g. Mumbai, Maharashtra"
+              [class.invalid]="hasFieldError('location')" />
+            @if (hasFieldError('location')) {
+            <span class="field-error">Location is required (max 300 characters).</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="event-start">Start Time <span class="req">*</span></label>
+            <input id="event-start" type="time" formControlName="startTime"
+              [class.invalid]="hasFieldError('startTime')" />
+            @if (hasFieldError('startTime')) {
+            <span class="field-error">Start time is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="event-end">End Time <span class="req">*</span></label>
+            <input id="event-end" type="time" formControlName="endTime" [class.invalid]="hasFieldError('endTime')" />
+            @if (hasFieldError('endTime')) {
+            <span class="field-error">End time is required.</span>
+            }
+          </div>
+
+          <div class="form-field full">
+            <label for="event-description">Description <span class="req">*</span></label>
+            <textarea id="event-description" rows="3" formControlName="description"
+              placeholder="Describe the event, highlights, and vendor opportunities (min 10 characters)..."
+              [class.invalid]="hasFieldError('description')"></textarea>
+            @if (hasFieldError('description')) {
+            <span class="field-error">Description must be between 10 and 2000 characters.</span>
+            }
+          </div>
+
+          <!-- Image Upload & URL -->
+          <div class="form-field full">
+            <label>Event Image</label>
+
+            <div class="upload-box">
+              <div class="upload-controls">
+                <label class="upload-trigger">
+                  <input type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
+                  <span>{{ selectedFileName() ? 'Change Image' : 'Upload Image' }}</span>
+                </label>
+
+                @if (selectedFileName()) {
+                <span class="file-name">{{ selectedFileName() }}</span>
+                <button type="button" class="clear-file-btn" (click)="clearSelectedFile()">
+                  Remove
+                </button>
+                } @else {
+                <span class="upload-hint">PNG, JPG, or WEBP (auto-compressed &le; 135 KB)</span>
+                }
+              </div>
+
+              @if (previewImageSrc()) {
+              <div class="image-preview">
+                <img [src]="previewImageSrc()!" alt="Selected event preview" />
+              </div>
+              }
+
+              @if (fileNotice()) {
+              <p class="upload-notice">{{ fileNotice() }}</p>
+              }
+            </div>
+
+            <div class="url-fallback">
+              <label for="event-image-url">Or Hosted Image URL (optional)</label>
+              <input id="event-image-url" type="url" formControlName="imageUrl"
+                placeholder="https://example.com/images/event-banner.jpg" [class.invalid]="hasFieldError('imageUrl')" />
+              @if (hasFieldError('imageUrl')) {
+              <span class="field-error">Enter a valid http:// or https:// URL (max 500 characters).</span>
+              }
+            </div>
+          </div>
+        </div>
+
+        @if (submitError()) {
+        <div class="modal-alert-error modal-alert-bottom" role="alert">
+          {{ submitError() }}
+        </div>
+        }
+
+        <div class="modal-footer">
+          <button type="button" class="cancel-btn" (click)="closeEventModal()"
+            [disabled]="isSubmitting() || isCompressingImage()">
+            Cancel
+          </button>
+          <button type="submit" class="submit-btn" [disabled]="isSubmitting() || isCompressingImage()">
+            @if (isSubmitting()) {
+            <span class="spinner" aria-hidden="true"></span>
+            {{ editingEventId() !== null ? 'Saving Changes...' : 'Creating Event...' }}
+            } @else {
+            {{ editingEventId() !== null ? 'Save Changes' : 'Create Event' }}
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (deletingEvent(); as target) {
+  <div class="modal-backdrop" (click)="closeDeleteModal()">
+    <div class="modal-dialog delete-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-event-modal-title"
+      (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 id="delete-event-modal-title">Delete Event</h2>
+          <p>
+            Are you sure you want to delete <strong>{{ target.name }}</strong>?
+            This action cannot be undone.
+          </p>
+        </div>
+        <button type="button" class="close-modal-btn" (click)="closeDeleteModal()" [disabled]="isDeleting()"
+          aria-label="Close delete confirmation">
+          &times;
+        </button>
+      </div>
+
+      @if (deleteError()) {
+      <div class="modal-alert-error" role="alert">
+        {{ deleteError() }}
+      </div>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-btn" (click)="closeDeleteModal()" [disabled]="isDeleting()">
+          Cancel
+        </button>
+        <button type="button" class="danger-btn" (click)="confirmDeleteEvent()" [disabled]="isDeleting()">
+          @if (isDeleting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Deleting...
+          } @else {
+          Delete Event
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Event Vendor Applications Modal -->
+  @if (applicationsEvent(); as targetEvent) {
+  <div class="modal-backdrop" (click)="closeApplicationsModal()">
+    <div class="modal-dialog applications-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="event-applications-modal-title" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <div>
+          <h2 id="event-applications-modal-title">Vendor Applications</h2>
+          <p>Review vendor signups for <strong>{{ targetEvent.name }}</strong>.</p>
+        </div>
+        <button type="button" class="close-modal-btn" (click)="closeApplicationsModal()"
+          [disabled]="reviewingApplicationId() !== null" aria-label="Close vendor applications">
+          &times;
+        </button>
+      </div>
+
+      @if (applicationsNotice()) {
+      <div class="feedback-banner success modal-notice" role="status">
+        <span>{{ applicationsNotice() }}</span>
+      </div>
+      }
+
+      @if (applicationsError()) {
+      <div class="modal-alert-error" role="alert">
+        {{ applicationsError() }}
+      </div>
+      }
+
+      @if (isLoadingApplications()) {
+      <div class="state-box">
+        <span class="loader" aria-hidden="true"></span>
+        <span>Loading vendor applications...</span>
+      </div>
+      } @else if (eventApplications().length === 0) {
+      <div class="state-box empty">
+        <h3>No vendor applications yet</h3>
+        <p>Vendors who register for this event will appear here for approval.</p>
+      </div>
+      } @else {
+      <div class="table-scroll">
+        <table class="events-table applications-review-table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Contact</th>
+              <th>Applied On</th>
+              <th>Status</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (app of eventApplications(); track app.id) {
+            <tr>
+              <td>
+                <div class="vendor-app-meta">
+                  <strong>{{ app.businessName }}</strong>
+                  <span>{{ app.categoryName }}</span>
+                </div>
+              </td>
+              <td>
+                <div class="vendor-app-meta">
+                  <strong>{{ app.contactPerson }}</strong>
+                  <span>{{ app.email }} &bull; {{ app.phone }}</span>
+                </div>
+              </td>
+              <td class="nowrap">
+                {{ app.appliedAt ? (app.appliedAt | date:'MMM d, y') : '--' }}
+              </td>
+              <td>
+                <div class="status-stack">
+                  <span class="status-pill" [class]="getStatusClass(app.status)">
+                    {{ app.status }}
+                  </span>
+                  <span class="pub-flag" [class.published]="app.isPublished">
+                    {{ app.isPublished ? 'Published' : 'Unpublished' }}
+                  </span>
+                </div>
+              </td>
+              <td class="actions-col">
+                <div class="action-buttons">
+                  <button type="button" class="icon-btn like" title="Approve vendor application"
+                    aria-label="Approve vendor application" [disabled]="
+                      reviewingApplicationId() === app.id ||
+                      (app.status.toLowerCase() === 'approved' && app.isPublished)
+                    " (click)="approveVendorApplication(app)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M7 10v12"></path>
+                      <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path>
+                    </svg>
+                  </button>
+                  <button type="button" class="icon-btn dislike" title="Reject vendor application"
+                    aria-label="Reject vendor application" [disabled]="
+                      reviewingApplicationId() === app.id ||
+                      app.status.toLowerCase() === 'rejected'
+                    " (click)="rejectVendorApplication(app)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="M17 14V2"></path>
+                      <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path>
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+
+      <div class="modal-footer">
+        <button type="button" class="cancel-btn" (click)="closeApplicationsModal()"
+          [disabled]="reviewingApplicationId() !== null">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+</section>

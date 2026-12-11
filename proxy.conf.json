@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://a1events.somee.com",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

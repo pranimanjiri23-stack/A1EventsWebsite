@@ -1,0 +1,75 @@
+<section class="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <a class="login-brand" routerLink="/">
+        <span class="login-brand-icon">A</span>
+        <span class="login-brand-text">A1 Events</span>
+      </a>
+      <h1>Sign In</h1>
+      <p>Sign in to manage events, vendor applications, and your account.</p>
+    </div>
+
+    @if (isAuthenticated()) {
+    <div class="signed-in-state">
+      <p class="signed-in-message">
+        You are currently signed in as
+        <strong>{{ currentUser()?.username || 'User' }}</strong>.
+      </p>
+
+      <div class="signed-in-actions">
+        <a routerLink="/admin" class="primary-btn">Go to Admin Dashboard</a>
+        <button type="button" class="secondary-btn" (click)="signOut()">
+          Sign Out
+        </button>
+      </div>
+    </div>
+    } @else {
+    @if (errorMessage()) {
+    <div class="alert-error" role="alert">
+      {{ errorMessage() }}
+    </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+      <div class="form-field">
+        <label for="username">Username</label>
+        <input id="username" type="text" formControlName="username" autocomplete="username"
+          placeholder="Enter your username" [class.invalid]="hasFieldError('username')" />
+        @if (hasFieldError('username')) {
+        <span class="field-error">Username is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Password</label>
+        <div class="password-input-wrapper">
+          <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+            autocomplete="current-password" placeholder="Enter your password"
+            [class.invalid]="hasFieldError('password')" />
+          <button type="button" class="toggle-password-btn" (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
+            {{ showPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+        @if (hasFieldError('password')) {
+        <span class="field-error">Password is required.</span>
+        }
+      </div>
+
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+        <span class="spinner" aria-hidden="true"></span>
+        Signing In...
+        } @else {
+        Sign In
+        }
+      </button>
+    </form>
+
+    <!-- <div class="login-footer">
+        <span>Interested in showcasing at our events?</span>
+        <a routerLink="/vendor-application">Apply as Vendor</a>
+      </div> -->
+    }
+  </div>
+</section>

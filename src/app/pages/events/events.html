@@ -1,0 +1,222 @@
+<section class="events-directory-page">
+  <div class="events-directory-container">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <span class="section-badge">EXPLORE A1 EVENTS</span>
+        <h1>All <span>Events</span></h1>
+        <p>
+          Browse upcoming events open for vendor applications, or review past expired events.
+        </p>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input
+          type="search"
+          placeholder="Search events by name, location, or description..."
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+          aria-label="Search events"
+        />
+      </div>
+
+      <div class="filter-pills" role="group" aria-label="Filter events by schedule">
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="filterMode() === 'all'"
+          (click)="setFilter('all')"
+        >
+          All ({{ upcomingEvents().length + expiredEvents().length }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="filterMode() === 'upcoming'"
+          (click)="setFilter('upcoming')"
+        >
+          Upcoming ({{ upcomingEvents().length }})
+        </button>
+        <button
+          type="button"
+          class="pill-btn"
+          [class.active]="filterMode() === 'expired'"
+          (click)="setFilter('expired')"
+        >
+          Expired ({{ expiredEvents().length }})
+        </button>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="state-card">
+        <span class="loading-spinner" aria-hidden="true"></span>
+        <p>Loading events...</p>
+      </div>
+    } @else if (errorMessage()) {
+      <div class="state-card error">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="primary-btn" (click)="loadEvents()">Try Again</button>
+      </div>
+    } @else {
+      <!-- 1. UPCOMING EVENTS -->
+      @if (filterMode() === 'all' || filterMode() === 'upcoming') {
+        <section class="events-section">
+          <div class="section-header">
+            <h2>1. Upcoming Events</h2>
+            <span class="count-chip">{{ upcomingEvents().length }} Open</span>
+          </div>
+
+          @if (upcomingEvents().length === 0) {
+            <div class="empty-section">
+              <p>No upcoming events match your search right now.</p>
+            </div>
+          } @else {
+            <div class="events-grid">
+              @for (event of upcomingEvents(); track event.id) {
+                <article class="event-card">
+                  <div class="event-image">
+                    @if (event.imageUrl) {
+                      <img [src]="event.imageUrl" [alt]="event.name" loading="lazy" />
+                    } @else {
+                      <div class="event-image-placeholder">
+                        <span class="placeholder-icon" aria-hidden="true">🎉</span>
+                        <span class="placeholder-text">A1 EVENTS</span>
+                      </div>
+                    }
+
+                    <div class="event-date">
+                      <strong>{{ event.eventDate | date:'dd' }}</strong>
+                      <span>{{ event.eventDate | date:'MMM' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="event-content">
+                    <h3>{{ event.name }}</h3>
+
+                    <div class="event-meta-list">
+                      <div class="event-meta-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
+                          <circle cx="12" cy="11" r="2.2"></circle>
+                        </svg>
+                        <span>{{ event.location }}</span>
+                      </div>
+
+                      <div class="event-meta-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+                          <path d="M8 2v4M16 2v4M3 10h18"></path>
+                        </svg>
+                        <span>
+                          {{ event.eventDate | date:'MMM d, y' }} &bull;
+                          {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p>{{ event.description }}</p>
+
+                    <div class="event-footer">
+                      <a [routerLink]="['/events', event.id]" class="outline-btn">
+                        View Details
+                      </a>
+                      <a
+                        routerLink="/vendor-application"
+                        [queryParams]="{ eventId: event.id }"
+                        class="primary-btn"
+                      >
+                        Apply as Vendor
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+
+      <!-- 2. EXPIRED EVENTS (Black & White, No Vendor Applications) -->
+      @if (filterMode() === 'all' || filterMode() === 'expired') {
+        <section class="events-section expired-section">
+          <div class="section-header">
+            <h2>2. Expired Events</h2>
+            <span class="count-chip muted">{{ expiredEvents().length }} Ended</span>
+          </div>
+
+          @if (expiredEvents().length === 0) {
+            <div class="empty-section">
+              <p>No expired events found.</p>
+            </div>
+          } @else {
+            <div class="events-grid">
+              @for (event of expiredEvents(); track event.id) {
+                <article class="event-card expired-card">
+                  <div class="event-image">
+                    @if (event.imageUrl) {
+                      <img [src]="event.imageUrl" [alt]="event.name" loading="lazy" />
+                    } @else {
+                      <div class="event-image-placeholder">
+                        <span class="placeholder-icon" aria-hidden="true">🎉</span>
+                        <span class="placeholder-text">A1 EVENTS</span>
+                      </div>
+                    }
+
+                    <span class="expired-badge">Expired</span>
+
+                    <div class="event-date">
+                      <strong>{{ event.eventDate | date:'dd' }}</strong>
+                      <span>{{ event.eventDate | date:'MMM' }}</span>
+                    </div>
+                  </div>
+
+                  <div class="event-content">
+                    <h3>{{ event.name }}</h3>
+
+                    <div class="event-meta-list">
+                      <div class="event-meta-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
+                          <circle cx="12" cy="11" r="2.2"></circle>
+                        </svg>
+                        <span>{{ event.location }}</span>
+                      </div>
+
+                      <div class="event-meta-row">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+                          <path d="M8 2v4M16 2v4M3 10h18"></path>
+                        </svg>
+                        <span>
+                          {{ event.eventDate | date:'MMM d, y' }} &bull;
+                          {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <p>{{ event.description }}</p>
+
+                    <div class="event-footer">
+                      <a [routerLink]="['/events', event.id]" class="outline-btn">
+                        View Details
+                      </a>
+                      <span class="closed-label">Applications Closed</span>
+                    </div>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+  </div>
+</section>

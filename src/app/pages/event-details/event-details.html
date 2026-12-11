@@ -1,0 +1,316 @@
+<section class="event-details-page">
+  <div class="details-container">
+    <a routerLink="/" class="back-link">
+      <span aria-hidden="true">&larr;</span>
+      Back to Upcoming Events
+    </a>
+
+    @if (isLoading()) {
+    <div class="state-card">
+      <span class="loading-spinner" aria-hidden="true"></span>
+      <p>Loading event details...</p>
+    </div>
+    } @else if (errorMessage()) {
+    <div class="state-card error">
+      <h2>Could not load event</h2>
+      <p>{{ errorMessage() }}</p>
+      <div class="state-actions">
+        <button type="button" class="primary-btn" (click)="retry()">Try Again</button>
+        <a routerLink="/" class="secondary-btn">Return Home</a>
+      </div>
+    </div>
+    } @else if (event(); as ev) {
+    <!-- Top Hero Card -->
+    <article class="hero-card">
+      <div class="hero-media">
+        @if (ev.imageUrl) {
+        <img [src]="ev.imageUrl" [alt]="ev.name" />
+        } @else {
+        <div class="hero-media-placeholder">
+          <div class="placeholder-ring"></div>
+          <span class="placeholder-emoji" aria-hidden="true">🎉</span>
+          <span class="placeholder-brand">A1 EVENTS</span>
+        </div>
+        }
+
+        <div class="hero-date-badge">
+          <strong>{{ ev.eventDate | date:'dd' }}</strong>
+          <span>{{ ev.eventDate | date:'MMM' }}</span>
+        </div>
+      </div>
+
+      <div class="hero-info">
+        <div class="hero-badges">
+          <span class="status-pill" [class]="getStatusClass(ev.status)">
+            {{ ev.status || 'Published' }}
+          </span>
+        </div>
+
+        <h1>{{ ev.name }}</h1>
+
+        <div class="hero-meta-list">
+          <div class="hero-meta-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
+              <circle cx="12" cy="11" r="2.2"></circle>
+            </svg>
+            <span>{{ ev.location }}</span>
+          </div>
+
+          <div class="hero-meta-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+              <path d="M8 2v4M16 2v4M3 10h18"></path>
+            </svg>
+            <span>{{ ev.eventDate | date:'MMM d, y' }}</span>
+          </div>
+
+          <div class="hero-meta-row">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+            <span>{{ formatTime(ev.startTime) }} - {{ formatTime(ev.endTime) }}</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          @if (isExpired(ev.eventDate)) {
+          <span class="expired-notice">Event Ended &mdash; Vendor Applications Closed</span>
+          } @else {
+          <a routerLink="/vendor-application" [queryParams]="{ eventId: ev.id }" class="register-btn">
+            Register Now
+          </a>
+          }
+        </div>
+      </div>
+    </article>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs-bar" role="tablist" aria-label="Event information sections">
+      <button type="button" role="tab" class="tab-btn" [class.active]="activeTab() === 'about'"
+        [attr.aria-selected]="activeTab() === 'about'" (click)="selectTab('about')">
+        About
+      </button>
+      <button type="button" role="tab" class="tab-btn" [class.active]="activeTab() === 'details'"
+        [attr.aria-selected]="activeTab() === 'details'" (click)="selectTab('details')">
+        Details
+      </button>
+      <button type="button" role="tab" class="tab-btn" [class.active]="activeTab() === 'vendors'"
+        [attr.aria-selected]="activeTab() === 'vendors'" (click)="selectTab('vendors')">
+        Vendors
+        @if (!isLoadingVendors() && participatingVendors().length > 0) {
+        <span class="tab-count">{{ participatingVendors().length }}</span>
+        }
+      </button>
+      <button type="button" role="tab" class="tab-btn" [class.active]="activeTab() === 'gallery'"
+        [attr.aria-selected]="activeTab() === 'gallery'" (click)="selectTab('gallery')">
+        Gallery
+      </button>
+    </div>
+
+    <!-- Two-Column Body -->
+    <div class="details-grid">
+      <!-- Left Main Panel -->
+      <div class="main-panel">
+        @switch (activeTab()) {
+        @case ('about') {
+        <h2>About This Event</h2>
+        <p class="event-description">{{ ev.description }}</p>
+
+        @if (ev.imageUrl) {
+        <div class="about-gallery-strip">
+          <img [src]="ev.imageUrl" [alt]="ev.name" />
+        </div>
+        }
+        }
+
+        @case ('details') {
+        <h2>Event Schedule &amp; Details</h2>
+        <dl class="details-list">
+          <div class="detail-row">
+            <dt>Event Name</dt>
+            <dd>{{ ev.name }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Event Date</dt>
+            <dd>{{ ev.eventDate | date:'EEEE, MMMM d, y' }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Start Time</dt>
+            <dd>{{ formatTime(ev.startTime) }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>End Time</dt>
+            <dd>{{ formatTime(ev.endTime) }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Venue / Location</dt>
+            <dd>{{ ev.location }}</dd>
+          </div>
+          <div class="detail-row">
+            <dt>Status</dt>
+            <dd>
+              <span class="status-pill" [class]="getStatusClass(ev.status)">
+                {{ ev.status || 'Published' }}
+              </span>
+            </dd>
+          </div>
+          <div class="detail-row">
+            <dt>Event ID</dt>
+            <dd>#{{ ev.id }}</dd>
+          </div>
+        </dl>
+        }
+
+        @case ('vendors') {
+        <div class="vendors-tab-header">
+          <h2>Participating Vendors</h2>
+          @if (!isExpired(ev.eventDate)) {
+          <a routerLink="/vendor-application" [queryParams]="{ eventId: ev.id }" class="vendor-cta-link">
+            + Apply as Vendor
+          </a>
+          }
+        </div>
+
+        @if (isLoadingVendors()) {
+        <div class="vendors-state">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <span>Loading registered vendors...</span>
+        </div>
+        } @else if (vendorsError()) {
+        <div class="empty-tab-box">
+          <p>{{ vendorsError() }}</p>
+          <button type="button" class="register-btn" (click)="loadParticipatingVendors(ev.id)">
+            Try Again
+          </button>
+        </div>
+        } @else if (participatingVendors().length === 0) {
+        <div class="empty-tab-box">
+          <p>
+            No vendors have registered for <strong>{{ ev.name }}</strong> yet.
+            @if (!isExpired(ev.eventDate)) {
+            Want to showcase your business at this event?
+            }
+          </p>
+          @if (!isExpired(ev.eventDate)) {
+          <a routerLink="/vendor-application" [queryParams]="{ eventId: ev.id }" class="register-btn">
+            Apply as Vendor
+          </a>
+          }
+        </div>
+        } @else {
+        <div class="vendors-grid">
+          @for (vendor of participatingVendors(); track vendor.id) {
+          <article class="vendor-card clickable" (click)="openVendorProfile(vendor.id, ev.id, $event)">
+            <div class="vendor-card-top">
+              @if (vendor.logoUrl) {
+              <img [src]="vendor.logoUrl" [alt]="vendor.businessName" class="vendor-logo" loading="lazy" />
+              } @else {
+              <div class="vendor-logo placeholder" aria-hidden="true">
+                {{ getVendorInitials(vendor.businessName) }}
+              </div>
+              }
+
+              <div class="vendor-heading">
+                <h3>
+                  <a [routerLink]="['/vendors', vendor.id]" [queryParams]="{ eventId: ev.id }"
+                    class="vendor-title-link">
+                    {{ vendor.businessName }}
+                  </a>
+                </h3>
+                <span class="vendor-category">{{ vendor.categoryName }}</span>
+              </div>
+
+              @if (vendor.applicationStatus) {
+              <span class="status-pill" [class]="getStatusClass(vendor.applicationStatus)">
+                {{ vendor.applicationStatus }}
+              </span>
+              }
+            </div>
+
+            @if (vendor.description) {
+            <p class="vendor-description">{{ vendor.description }}</p>
+            }
+
+            <div class="vendor-links">
+              <a [routerLink]="['/vendors', vendor.id]" [queryParams]="{ eventId: ev.id }" class="view-profile-link">
+                View Profile &rarr;
+              </a>
+              @if (vendor.websiteUrl) {
+              <a [href]="vendor.websiteUrl" target="_blank" rel="noopener noreferrer">
+                Website
+              </a>
+              }
+              @if (vendor.instagramUrl) {
+              <a [href]="vendor.instagramUrl" target="_blank" rel="noopener noreferrer">
+                Instagram
+              </a>
+              }
+            </div>
+          </article>
+          }
+        </div>
+        }
+        }
+
+        @case ('gallery') {
+        <h2>Event Gallery</h2>
+        @if (ev.imageUrl) {
+        <div class="gallery-single">
+          <img [src]="ev.imageUrl" [alt]="ev.name" />
+        </div>
+        } @else {
+        <div class="empty-tab-box">
+          <p>No gallery photos have been uploaded for this event yet.</p>
+        </div>
+        }
+        }
+        }
+      </div>
+
+      <!-- Right Info Sidebar -->
+      <aside class="info-sidebar">
+        <div class="sidebar-row">
+          <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+              <path d="M8 2v4M16 2v4M3 10h18"></path>
+            </svg>
+          </span>
+          <div>
+            <span class="sidebar-label">Date</span>
+            <strong>{{ ev.eventDate | date:'MMM d, y' }}</strong>
+          </div>
+        </div>
+
+        <div class="sidebar-row">
+          <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2"></path>
+            </svg>
+          </span>
+          <div>
+            <span class="sidebar-label">Time</span>
+            <strong>{{ formatTime(ev.startTime) }} - {{ formatTime(ev.endTime) }}</strong>
+          </div>
+        </div>
+
+        <div class="sidebar-row">
+          <span class="sidebar-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
+              <circle cx="12" cy="11" r="2.2"></circle>
+            </svg>
+          </span>
+          <div>
+            <span class="sidebar-label">Venue</span>
+            <strong>{{ ev.location }}</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+    }
+  </div>
+</section>

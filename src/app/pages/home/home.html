@@ -70,10 +70,10 @@
 
     @if (isLoading()) {
 
-      <div class="events-message">
-        <span class="loading-spinner"></span>
-        Loading upcoming events...
-      </div>
+    <div class="events-message">
+      <span class="loading-spinner"></span>
+      Loading upcoming events...
+    </div>
 
     }
 
@@ -81,9 +81,9 @@
 
     @else if (errorMessage()) {
 
-      <div class="events-message error">
-        {{ errorMessage() }}
-      </div>
+    <div class="events-message error">
+      {{ errorMessage() }}
+    </div>
 
     }
 
@@ -91,93 +91,95 @@
 
     @else if (events().length > 0) {
 
-      <div class="events-grid">
+    <div class="events-grid">
 
-        @for (event of events(); track event.id) {
+      @for (event of events(); track event.id) {
 
-          <article class="event-card">
+      <article class="event-card">
 
-            <!-- Event Image -->
+        <!-- Event Image -->
 
-            <div class="event-image">
+        <div class="event-image">
 
-              @if (event.imageUrl) {
+          @if (event.imageUrl) {
 
-                <img
-                  [src]="event.imageUrl"
-                  [alt]="event.name"
-                  loading="lazy">
+          <img [src]="event.imageUrl" [alt]="event.name" loading="lazy">
 
-              } @else {
+          } @else {
 
-                <div class="event-image-placeholder">
-                  <div class="placeholder-decoration"></div>
-                  <span class="placeholder-icon">🎉</span>
-                  <span class="placeholder-text">A1 EVENTS</span>
-                </div>
+          <div class="event-image-placeholder">
+            <div class="placeholder-decoration"></div>
+            <span class="placeholder-icon">🎉</span>
+            <span class="placeholder-text">A1 EVENTS</span>
+          </div>
 
-              }
+          }
 
-              <!-- Date Badge -->
+          <!-- Date Badge -->
 
-              <div class="event-date">
+          <div class="event-date">
 
-                <strong>
-                  {{ event.eventDate | date:'dd' }}
-                </strong>
+            <strong>
+              {{ event.eventDate | date:'dd' }}
+            </strong>
 
-                <span>
-                  {{ event.eventDate | date:'MMM' }}
-                </span>
+            <span>
+              {{ event.eventDate | date:'MMM' }}
+            </span>
 
-              </div>
+          </div>
 
+        </div>
+
+
+        <!-- Event Details -->
+
+        <div class="event-content">
+
+          <h3>
+            {{ event.name }}
+          </h3>
+
+          <div class="event-meta-list">
+            <div class="event-meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
+                <circle cx="12" cy="11" r="2.2"></circle>
+              </svg>
+              <span>{{ event.location }}</span>
             </div>
 
-
-            <!-- Event Details -->
-
-            <div class="event-content">
-
-              <div class="event-location">
-                <span>📍</span>
-                <span>{{ event.location }}</span>
-              </div>
-
-              <h3>
-                {{ event.name }}
-              </h3>
-
-              <p>
-                {{ event.description }}
-              </p>
-
-
-              <!-- Event Footer -->
-
-              <div class="event-footer">
-
-                <div class="event-time">
-                  <span>◷</span>
-
-                  <span>
-                    {{ event.startTime }} - {{ event.endTime }}
-                  </span>
-                </div>
-
-                <a routerLink="/events" class="event-details-link">
-                  View Details <span>→</span>
-                </a>
-
-              </div>
-
+            <div class="event-meta-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
+                <path d="M8 2v4M16 2v4M3 10h18"></path>
+              </svg>
+              <span>
+                {{ event.eventDate | date:'MMM d, y' }} &bull;
+                {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
+              </span>
             </div>
+          </div>
 
-          </article>
+          <p>
+            {{ event.description }}
+          </p>
 
-        }
+          <!-- Event Footer -->
 
-      </div>
+          <div class="event-footer">
+            <a [routerLink]="['/events', event.id]" class="event-details-btn">
+              View Details
+            </a>
+          </div>
+
+        </div>
+
+      </article>
+
+      }
+
+    </div>
 
     }
 
@@ -185,17 +187,17 @@
 
     @else {
 
-      <div class="events-message">
-        <span class="empty-event-icon">🎉</span>
+    <div class="events-message">
+      <span class="empty-event-icon">🎉</span>
 
-        <h3>No Upcoming Events</h3>
+      <h3>No Upcoming Events</h3>
 
-        <p>
-          There are no upcoming events at the moment.
-          Please check back soon!
-        </p>
+      <p>
+        There are no upcoming events at the moment.
+        Please check back soon!
+      </p>
 
-      </div>
+    </div>
 
     }
 
@@ -208,7 +210,7 @@
      BECOME A VENDOR SECTION
 ========================= -->
 
-<section class="vendor-cta">
+<!-- <section class="vendor-cta">
 
   <div class="vendor-cta-container">
 
@@ -231,7 +233,7 @@
 
   </div>
 
-</section>
+</section> -->
 
 
 <!-- =========================
@@ -262,10 +264,10 @@
 
       <h3>Quick Links</h3>
 
-      <a routerLink="/">Home</a>
+      <!-- <a routerLink="/">Home</a> -->
       <a routerLink="/events">Events</a>
       <a routerLink="/vendors">Vendors</a>
-      <a routerLink="/vendor-register">Apply as Vendor</a>
+      <!-- <a routerLink="/vendor-register">Apply as Vendor</a> -->
       <a routerLink="/about">Contact</a>
 
     </div>
@@ -295,5 +297,3 @@
   </div>
 
 </footer>
-
-

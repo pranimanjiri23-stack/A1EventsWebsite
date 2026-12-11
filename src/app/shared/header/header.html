@@ -9,8 +9,7 @@
 
     <!-- Desktop Navigation -->
     <nav class="desktop-nav">
-      <a routerLink="/" routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
         Home
       </a>
 
@@ -18,24 +17,32 @@
         Events
       </a>
 
-      <a routerLink="/vendors" routerLinkActive="active">
+      <!-- <a routerLink="/vendors" routerLinkActive="active">
         Vendors
-      </a>
+      </a> -->
 
-      <a routerLink="/about" routerLinkActive="active">
+      <!-- <a routerLink="/about" routerLinkActive="active">
         About
-      </a>
+      </a> -->
     </nav>
 
     <!-- Header Actions -->
     <div class="header-actions">
-      <a class="sign-in" routerLink="/login">
+      @if (isAuthenticated()) {
+      <a class="sign-in" routerLink="/admin">Dashboard</a>
+      <span class="user-greeting">Hi, {{ currentUser()?.username || 'Account' }}</span>
+      <button type="button" class="sign-out" (click)="logout()">
+        Sign Out
+      </button>
+      } @else {
+      <a class="sign-in" routerLink="/login" routerLinkActive="active">
         Sign In
       </a>
-
+      }
+      <!-- 
       <a class="vendor-button" routerLink="/vendor-application">
         Apply as Vendor
-      </a>
+      </a> -->
     </div>
 
   </div>
