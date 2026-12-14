@@ -1,6 +1,6 @@
 {
   "/api": {
-    "target": "https://a1events.somee.com",
+    "target": "https://localhost:7193/",
     "secure": true,
     "changeOrigin": true
   }

@@ -20,6 +20,7 @@ import {
   isVendorPublished,
   normalizeApplicationStatus
 } from '../../../features/public/vendors/utils/vendor-format.util';
+import { AdminSearchService } from '../services/admin-search.service';
 
 interface KpiCard {
   id: 'events' | 'vendors' | 'pending' | 'published';
@@ -93,6 +94,7 @@ const CATEGORY_COLORS = [
 export class AdminDashboardComponent implements OnInit {
   private eventService = inject(EventService);
   private vendorService = inject(VendorService);
+  private adminSearch = inject(AdminSearchService);
 
   readonly events = signal<EventItem[]>([]);
   readonly vendors = signal<Vendor[]>([]);
@@ -152,7 +154,7 @@ export class AdminDashboardComponent implements OnInit {
         id: 'published',
         label: 'Published Vendors',
         value: publishedCount,
-        subtext: `${publishedPct}% of registered vendors`,
+        subtext: `${publishedPct}% registered vendors`,
         tone: 'green'
       }
     ];
@@ -262,6 +264,7 @@ export class AdminDashboardComponent implements OnInit {
     const vendorMap = new Map(this.vendors().map((v) => [v.id, v]));
     const categoryMap = new Map(this.categories().map((c) => [c.id, c.name]));
     const eventMap = new Map(this.events().map((e) => [e.id, e.name]));
+    const query = this.adminSearch.query().trim().toLowerCase();
 
     return [...this.applications()]
       .sort((a, b) => {
@@ -272,7 +275,6 @@ export class AdminDashboardComponent implements OnInit {
         }
         return (b.id ?? 0) - (a.id ?? 0);
       })
-      .slice(0, 5)
       .map((app) => {
         const vendor = app.vendor ?? vendorMap.get(app.vendorId);
         return {
@@ -288,10 +290,36 @@ export class AdminDashboardComponent implements OnInit {
           status: normalizeApplicationStatus(app.status),
           isPublished: isVendorPublished(vendor?.isPublished)
         };
-      });
+      })
+      .filter((row) => {
+        if (!query) {
+          return true;
+        }
+        return (
+          row.businessName.toLowerCase().includes(query) ||
+          row.eventName.toLowerCase().includes(query) ||
+          row.category.toLowerCase().includes(query) ||
+          row.status.toLowerCase().includes(query)
+        );
+      })
+      .slice(0, 5);
   });
 
-  readonly topUpcomingEvents = computed(() => this.upcomingEvents().slice(0, 4));
+  readonly topUpcomingEvents = computed(() => {
+    const query = this.adminSearch.query().trim().toLowerCase();
+    return this.upcomingEvents()
+      .filter((ev) => {
+        if (!query) {
+          return true;
+        }
+        return (
+          ev.name.toLowerCase().includes(query) ||
+          ev.location.toLowerCase().includes(query) ||
+          ev.description.toLowerCase().includes(query)
+        );
+      })
+      .slice(0, 4);
+  });
 
   ngOnInit(): void {
     this.loadDashboardData();

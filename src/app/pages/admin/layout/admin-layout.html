@@ -4,14 +4,9 @@
   }
 
   <!-- Dark Left Sidebar -->
-  <aside class="admin-sidebar" [class.open]="sidebarOpen()">
+  <aside class="admin-sidebar" [class.open]="sidebarOpen()" [class.collapsed]="sidebarCollapsed()">
     <a class="sidebar-brand" routerLink="/admin" (click)="closeSidebar()">
-      <span class="brand-badge">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <rect x="3" y="4" width="18" height="17" rx="3"></rect>
-          <path d="M8 2v4M16 2v4M3 10h18"></path>
-        </svg>
-      </span>
+      <img src="/brand-logo.webp" alt="A1 Events logo" class="brand-logo-img" />
       <span class="brand-name">A1 Events</span>
     </a>
 
@@ -22,6 +17,7 @@
           [routerLink]="item.route"
           routerLinkActive="active"
           [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          [title]="sidebarCollapsed() ? item.label : ''"
           (click)="closeSidebar()"
         >
           <span class="nav-icon" aria-hidden="true">

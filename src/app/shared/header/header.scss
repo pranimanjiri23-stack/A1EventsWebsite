@@ -33,21 +33,12 @@
   text-decoration: none;
 }
 
-.brand-icon {
+.brand-logo-img {
   width: 40px;
   height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 12px;
-
-  background: #6d28d9;
-  color: #ffffff;
-
-  font-size: 20px;
-  font-weight: 700;
+  border-radius: 10px;
+  object-fit: contain;
+  display: block;
 }
 
 .brand-text {

@@ -1,0 +1,148 @@
+<section class="info-page">
+  <div class="info-container">
+    <a routerLink="/" class="back-link">
+      <span aria-hidden="true">&larr;</span>
+      Back to Home
+    </a>
+
+    @switch (pageKind()) {
+      @case ('faq') {
+        <header class="info-header">
+          <span class="info-badge">SUPPORT</span>
+          <h1>Frequently Asked Questions</h1>
+          <p>Quick answers about attending events, vendor signups, and approvals on A1 Events.</p>
+        </header>
+
+        <div class="faq-list">
+          @for (item of faqs; track item.question; let i = $index) {
+            <article class="faq-item" [class.open]="openFaqIndex() === i">
+              <button
+                type="button"
+                class="faq-trigger"
+                (click)="toggleFaq(i)"
+                [attr.aria-expanded]="openFaqIndex() === i"
+              >
+                <span>{{ item.question }}</span>
+                <span class="faq-chevron" aria-hidden="true">
+                  {{ openFaqIndex() === i ? '−' : '+' }}
+                </span>
+              </button>
+              @if (openFaqIndex() === i) {
+                <p class="faq-answer">{{ item.answer }}</p>
+              }
+            </article>
+          }
+        </div>
+      }
+
+      @case ('terms') {
+        <header class="info-header">
+          <span class="info-badge">LEGAL</span>
+          <h1>Terms &amp; Conditions</h1>
+          <p>Last updated: December 2026 &bull; Guidelines for visitors, organizers, and vendors.</p>
+        </header>
+
+        <div class="policy-card">
+          @for (sec of termsSections; track sec.heading) {
+            <div class="policy-section">
+              <h2>{{ sec.heading }}</h2>
+              <p>{{ sec.body }}</p>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('privacy') {
+        <header class="info-header">
+          <span class="info-badge">PRIVACY</span>
+          <h1>Privacy Policy</h1>
+          <p>Last updated: December 2026 &bull; How A1 Events collects, displays, and protects your data.</p>
+        </header>
+
+        <div class="policy-card">
+          @for (sec of privacySections; track sec.heading) {
+            <div class="policy-section">
+              <h2>{{ sec.heading }}</h2>
+              <p>{{ sec.body }}</p>
+            </div>
+          }
+        </div>
+      }
+
+      @case ('contact') {
+        <header class="info-header">
+          <span class="info-badge">GET IN TOUCH</span>
+          <h1>Contact A1 Events</h1>
+          <p>Have a question about an upcoming event or vendor application? Reach out to our team.</p>
+        </header>
+
+        <div class="contact-grid">
+          <div class="contact-cards">
+            <article class="contact-card">
+              <h3>Email Support</h3>
+              <p>support&#64;a1events.com</p>
+              <span>Replies within 1 business day</span>
+            </article>
+            <article class="contact-card">
+              <h3>Phone</h3>
+              <p>+91 22 4000 1234</p>
+              <span>Mon &ndash; Sat, 9:30 AM &ndash; 6:30 PM IST</span>
+            </article>
+            <article class="contact-card">
+              <h3>Office</h3>
+              <p>Bandra Kurla Complex, Mumbai, Maharashtra</p>
+              <span>By appointment for event organizers</span>
+            </article>
+          </div>
+
+          <div class="contact-form-card">
+            <h2>Send Us a Message</h2>
+
+            @if (contactSent()) {
+              <div class="contact-success" role="status">
+                <strong>Message received!</strong>
+                <p>Thank you for contacting A1 Events. Our team will follow up shortly.</p>
+                <button type="button" class="primary-btn" (click)="contactSent.set(false)">
+                  Send Another Message
+                </button>
+              </div>
+            } @else {
+              <form [formGroup]="contactForm" (ngSubmit)="submitContact()" novalidate>
+                <div class="form-field">
+                  <label for="contact-name">Your Name</label>
+                  <input id="contact-name" type="text" formControlName="name" placeholder="Enter your name" />
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-email">Email Address</label>
+                  <input id="contact-email" type="email" formControlName="email" placeholder="you@example.com" />
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-subject">Subject</label>
+                  <input id="contact-subject" type="text" formControlName="subject" placeholder="How can we help?" />
+                </div>
+
+                <div class="form-field">
+                  <label for="contact-message">Message</label>
+                  <textarea
+                    id="contact-message"
+                    rows="4"
+                    formControlName="message"
+                    placeholder="Write your message (at least 10 characters)..."
+                  ></textarea>
+                </div>
+
+                @if (contactForm.invalid && contactForm.touched) {
+                  <p class="form-error">Please fill in all fields with a valid email and message.</p>
+                }
+
+                <button type="submit" class="primary-btn">Send Message</button>
+              </form>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</section>

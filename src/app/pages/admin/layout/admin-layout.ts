@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../../features/auth/services/auth.service';
+import { AdminSearchService } from '../services/admin-search.service';
 
 interface AdminNavItem {
   label: string;
@@ -19,11 +20,13 @@ interface AdminNavItem {
 })
 export class AdminLayoutComponent {
   private authService = inject(AuthService);
+  private adminSearch = inject(AdminSearchService);
   private router = inject(Router);
 
   readonly sidebarOpen = signal(false);
+  readonly sidebarCollapsed = signal(false);
   readonly profileMenuOpen = signal(false);
-  readonly searchQuery = signal('');
+  readonly searchQuery = this.adminSearch.query;
 
   readonly currentUser = this.authService.currentUser;
   readonly displayName = computed(() => this.currentUser()?.username || 'Admin');
@@ -37,7 +40,11 @@ export class AdminLayoutComponent {
   ];
 
   toggleSidebar(): void {
-    this.sidebarOpen.update((open) => !open);
+    if (typeof window !== 'undefined' && window.innerWidth <= 960) {
+      this.sidebarOpen.update((open) => !open);
+      return;
+    }
+    this.sidebarCollapsed.update((collapsed) => !collapsed);
   }
 
   closeSidebar(): void {
@@ -50,7 +57,7 @@ export class AdminLayoutComponent {
 
   onSearchInput(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.searchQuery.set(input.value);
+    this.adminSearch.setQuery(input.value);
   }
 
   signOut(): void {

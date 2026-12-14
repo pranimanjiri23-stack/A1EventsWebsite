@@ -84,6 +84,7 @@ export class VendorApplicationComponent implements OnInit {
     if (Number.isInteger(eventIdParam) && eventIdParam > 0) {
       this.preselectedEventId.set(eventIdParam);
       this.form.controls.eventId.setValue(eventIdParam);
+      this.form.controls.eventId.disable();
     }
 
     this.loadFormOptions();
@@ -116,6 +117,8 @@ export class VendorApplicationComponent implements OnInit {
           this.preselectedEventId() &&
           !upcomingEvents.some((ev) => ev.id === this.preselectedEventId())
         ) {
+          this.preselectedEventId.set(null);
+          this.form.controls.eventId.enable();
           this.form.controls.eventId.setValue(0);
         }
       },

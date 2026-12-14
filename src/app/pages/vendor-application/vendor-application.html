@@ -184,6 +184,8 @@
                 </select>
                 @if (hasError('eventId', 2)) {
                   <span class="field-error">Please select the event you are applying for.</span>
+                } @else if (preselectedEventId()) {
+                  <span class="field-hint">Pre-selected for this event.</span>
                 }
               </div>
 

@@ -58,9 +58,10 @@ describe('VendorApplicationComponent', () => {
     httpMock.verify();
   });
 
-  it('preselects eventId from query params and validates step 1', () => {
+  it('preselects and disables eventId from query params and validates step 1', () => {
     expect(component.preselectedEventId()).toBe(3);
     expect(component.form.controls.eventId.value).toBe(3);
+    expect(component.form.controls.eventId.disabled).toBe(true);
 
     component.goToNextStep();
     expect(component.currentStep()).toBe(1);

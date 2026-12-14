@@ -286,6 +286,11 @@
   color: #b91c1c;
 }
 
+.preview-col {
+  text-align: center;
+  white-space: nowrap;
+}
+
 .actions-col {
   text-align: right;
   white-space: nowrap;
@@ -295,6 +300,16 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.actions-grid-box {
+  display: inline-grid;
+  grid-template-columns: repeat(2, 32px);
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #eceaf4;
+  border-radius: 10px;
+  background: #faf9fd;
 }
 
 .approve-btn,

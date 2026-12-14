@@ -53,6 +53,36 @@ export const routes: Routes = [
         path: 'login',
         loadComponent: () =>
           import('./pages/login/login').then((m) => m.LoginComponent)
+      },
+      {
+        path: 'faq',
+        loadComponent: () =>
+          import('./pages/info/info-page').then((m) => m.InfoPageComponent),
+        data: { page: 'faq' }
+      },
+      {
+        path: 'terms',
+        loadComponent: () =>
+          import('./pages/info/info-page').then((m) => m.InfoPageComponent),
+        data: { page: 'terms' }
+      },
+      {
+        path: 'privacy',
+        loadComponent: () =>
+          import('./pages/info/info-page').then((m) => m.InfoPageComponent),
+        data: { page: 'privacy' }
+      },
+      {
+        path: 'about',
+        loadComponent: () =>
+          import('./pages/info/info-page').then((m) => m.InfoPageComponent),
+        data: { page: 'contact' }
+      },
+      {
+        path: 'contact',
+        loadComponent: () =>
+          import('./pages/info/info-page').then((m) => m.InfoPageComponent),
+        data: { page: 'contact' }
       }
     ]
   },

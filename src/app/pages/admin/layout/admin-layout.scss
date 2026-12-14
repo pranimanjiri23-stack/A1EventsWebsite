@@ -21,6 +21,27 @@
   top: 0;
   height: 100vh;
   z-index: 100;
+  transition: width 0.22s ease, padding 0.22s ease;
+}
+
+.admin-sidebar.collapsed {
+  width: 76px;
+  padding: 20px 10px;
+}
+
+.admin-sidebar.collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 4px 0 24px;
+}
+
+.admin-sidebar.collapsed .brand-name,
+.admin-sidebar.collapsed .nav-label {
+  display: none;
+}
+
+.admin-sidebar.collapsed .nav-item {
+  justify-content: center;
+  padding: 11px;
 }
 
 .sidebar-brand {
@@ -31,21 +52,13 @@
   text-decoration: none;
 }
 
-.brand-badge {
+.brand-logo-img {
   width: 36px;
   height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #7c3aed, #5b21b6);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 6px 14px rgba(109, 40, 217, 0.35);
-}
-
-.brand-badge svg {
-  width: 20px;
-  height: 20px;
+  border-radius: 9px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
 }
 
 .brand-name {

@@ -7,6 +7,7 @@ import {
 import { provideRouter } from '@angular/router';
 
 import { AdminDashboardComponent } from './admin-dashboard';
+import { AdminSearchService } from '../services/admin-search.service';
 import { environment } from '../../../../environments/environment';
 
 describe('AdminDashboardComponent', () => {
@@ -105,5 +106,11 @@ describe('AdminDashboardComponent', () => {
     expect(component.recentApplications().length).toBe(1);
     expect(component.recentApplications()[0].businessName).toBe('Stark Industries');
     expect(component.topUpcomingEvents().map((e) => e.name)).toEqual(['NEW YEAR 2027']);
+
+    const searchService = TestBed.inject(AdminSearchService);
+    searchService.setQuery('nonexistent');
+    expect(component.recentApplications().length).toBe(0);
+    expect(component.topUpcomingEvents().length).toBe(0);
+    searchService.clear();
   });
 });

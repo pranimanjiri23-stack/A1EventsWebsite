@@ -23,6 +23,7 @@ import {
   isVendorPublished,
   normalizeApplicationStatus
 } from '../../../features/public/vendors/utils/vendor-format.util';
+import { AdminSearchService } from '../services/admin-search.service';
 
 export interface EventVendorApplicationRow {
   id: number;
@@ -48,6 +49,7 @@ export interface EventVendorApplicationRow {
 export class AdminEventsComponent implements OnInit {
   private eventService = inject(EventService);
   private vendorService = inject(VendorService);
+  private adminSearch = inject(AdminSearchService);
   private fb = inject(FormBuilder);
 
   readonly events = signal<EventItem[]>([]);
@@ -96,7 +98,7 @@ export class AdminEventsComponent implements OnInit {
   });
 
   readonly filteredEvents = computed(() => {
-    const query = this.searchTerm().trim().toLowerCase();
+    const query = (this.searchTerm() || this.adminSearch.query()).trim().toLowerCase();
     const status = this.statusFilter().toLowerCase();
 
     return this.events().filter((item) => {
