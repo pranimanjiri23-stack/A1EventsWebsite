@@ -1,7 +1,12 @@
-
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { EventService } from '../../features/public/events/services/event.service';
 import { Event } from '../../features/public/events/models/event.model';
@@ -14,17 +19,24 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [
+    RouterLink,
+    DatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatChipsModule,
+    MatDividerModule,
+    MatIconModule,
+    MatProgressSpinnerModule
+  ],
   templateUrl: './home.html',
   styleUrl: './home.css'
 })
 export class HomeComponent implements OnInit {
-
   readonly currentYear = new Date().getFullYear();
-  
+
   private eventService = inject(EventService);
 
-  // Reactive UI state
   events = signal<Event[]>([]);
   isLoading = signal<boolean>(true);
   errorMessage = signal<string>('');
@@ -34,16 +46,12 @@ export class HomeComponent implements OnInit {
   }
 
   loadUpcomingEvents(): void {
-
     this.isLoading.set(true);
     this.errorMessage.set('');
 
     this.eventService.getEvents().subscribe({
-
       next: (response: Event[]) => {
-
         console.log('Events API response:', response);
-
         const today = getTodayDateString();
 
         const upcomingEvents = response
@@ -51,21 +59,15 @@ export class HomeComponent implements OnInit {
           .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
 
         this.events.set(upcomingEvents);
-
         this.isLoading.set(false);
       },
-
       error: (error) => {
-
         console.error('Error loading events:', error);
-
         this.errorMessage.set(
           'Unable to load upcoming events. Please try again later.'
         );
-
         this.isLoading.set(false);
       }
-
     });
   }
 

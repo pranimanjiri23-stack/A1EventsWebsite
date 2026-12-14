@@ -1,3 +1,33 @@
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (
+      primary: mat.$violet-palette,
+      tertiary: mat.$azure-palette,
+      theme-type: light
+    ),
+    typography: (
+      plain-family: 'Roboto, "Helvetica Neue", sans-serif',
+      brand-family: '"Plus Jakarta Sans", Roboto, sans-serif'
+    ),
+    density: 0
+  ));
+}
+
+:root {
+  --app-bg: #f6f4fb;
+  --app-surface: #ffffff;
+  --app-surface-subtle: #faf8ff;
+  --app-border: #e6e0f2;
+  --app-text: #1c1528;
+  --app-text-muted: #5d556e;
+  --app-primary: #6750a4;
+  --app-primary-strong: #5835c2;
+  --app-primary-container: #ede7fb;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -6,29 +36,22 @@ html,
 body {
   margin: 0;
   padding: 0;
-
   min-height: 100%;
-
-  font-family:
-    Inter,
-    "Segoe UI",
-    Roboto,
-    Arial,
-    sans-serif;
-
-  background: #ffffff;
-  color: #26163d;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
   min-height: 100vh;
 }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Plus Jakarta Sans", Roboto, Arial, sans-serif;
 }
 
 a {
@@ -36,5 +59,45 @@ a {
 }
 
 main {
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - 68px);
+}
+
+/* Shared Material card & form polish */
+.mat-mdc-card.app-surface-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgba(28, 21, 40, 0.05), 0 4px 16px rgba(28, 21, 40, 0.03);
+}
+
+.mat-mdc-form-field {
+  width: 100%;
+}
+
+/* Status Pill Tokens */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+.status-chip.approved {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.status-chip.pending {
+  background: #fef7e0;
+  color: #b06000;
+}
+
+.status-chip.rejected {
+  background: #fce8e6;
+  color: #c5221f;
 }

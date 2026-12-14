@@ -1,49 +1,118 @@
-<header class="site-header">
+<mat-toolbar class="site-toolbar">
   <div class="header-container">
-
-    <!-- Logo -->
+    <!-- Brand -->
     <a class="brand" routerLink="/">
       <img src="/brand-logo.webp" alt="A1 Events logo" class="brand-logo-img" />
       <span class="brand-text">A1 Events</span>
     </a>
 
     <!-- Desktop Navigation -->
-    <nav class="desktop-nav">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a
+        mat-button
+        routerLink="/"
+        routerLinkActive="active-nav"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
         Home
       </a>
 
-      <a routerLink="/events" routerLinkActive="active">
+      <a mat-button routerLink="/events" routerLinkActive="active-nav">
         Events
       </a>
 
-      <!-- <a routerLink="/vendors" routerLinkActive="active">
+      <a mat-button routerLink="/vendors" routerLinkActive="active-nav">
         Vendors
-      </a> -->
+      </a>
 
-      <!-- <a routerLink="/about" routerLinkActive="active">
-        About
-      </a> -->
+      <a mat-button routerLink="/about" routerLinkActive="active-nav">
+        Contact
+      </a>
     </nav>
 
-    <!-- Header Actions -->
+    <!-- Actions -->
     <div class="header-actions">
       @if (isAuthenticated()) {
-      <a class="sign-in" routerLink="/admin">Dashboard</a>
-      <span class="user-greeting">Hi, {{ currentUser()?.username || 'Account' }}</span>
-      <button type="button" class="sign-out" (click)="logout()">
-        Sign Out
-      </button>
-      } @else {
-      <a class="sign-in" routerLink="/login" routerLinkActive="active">
-        Sign In
-      </a>
-      }
-      <!-- 
-      <a class="vendor-button" routerLink="/vendor-application">
-        Apply as Vendor
-      </a> -->
-    </div>
+        <a mat-stroked-button routerLink="/admin" class="dashboard-btn">
+          <mat-icon>dashboard</mat-icon>
+          <span>Dashboard</span>
+        </a>
 
+        <button
+          mat-button
+          [matMenuTriggerFor]="userMenu"
+          class="user-menu-trigger"
+          aria-label="Account menu"
+        >
+          <span class="user-avatar">
+            {{ (currentUser()?.username || 'A').charAt(0).toUpperCase() }}
+          </span>
+          <span class="user-name">{{ currentUser()?.username || 'Account' }}</span>
+          <mat-icon>expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu">
+          <a mat-menu-item routerLink="/admin">
+            <mat-icon>dashboard</mat-icon>
+            <span>Admin Dashboard</span>
+          </a>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign Out</span>
+          </button>
+        </mat-menu>
+      } @else {
+        <a mat-flat-button routerLink="/login" class="sign-in-btn">
+          <mat-icon>login</mat-icon>
+          <span>Sign In</span>
+        </a>
+      }
+
+      <!-- Mobile Menu -->
+      <button
+        mat-icon-button
+        [matMenuTriggerFor]="mobileMenu"
+        class="mobile-menu-btn"
+        aria-label="Open navigation menu"
+      >
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <mat-menu #mobileMenu="matMenu">
+        <a mat-menu-item routerLink="/">
+          <mat-icon>home</mat-icon>
+          <span>Home</span>
+        </a>
+        <a mat-menu-item routerLink="/events">
+          <mat-icon>event</mat-icon>
+          <span>Events</span>
+        </a>
+        <a mat-menu-item routerLink="/vendors">
+          <mat-icon>storefront</mat-icon>
+          <span>Vendors</span>
+        </a>
+        <a mat-menu-item routerLink="/about">
+          <mat-icon>mail</mat-icon>
+          <span>Contact</span>
+        </a>
+        <mat-divider></mat-divider>
+        @if (isAuthenticated()) {
+          <a mat-menu-item routerLink="/admin">
+            <mat-icon>dashboard</mat-icon>
+            <span>Dashboard</span>
+          </a>
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign Out</span>
+          </button>
+        } @else {
+          <a mat-menu-item routerLink="/login">
+            <mat-icon>login</mat-icon>
+            <span>Sign In</span>
+          </a>
+        }
+      </mat-menu>
+    </div>
   </div>
-</header>
+</mat-toolbar>

@@ -4,56 +4,59 @@
     <div class="page-header">
       <div>
         <span class="section-badge">TRUSTED PARTNERS</span>
-        <h1>Our <span>Vendors</span></h1>
+        <h1>Our Vendors</h1>
         <p>
           Discover published vendors ready to bring food, decor, music, and services to your events.
         </p>
       </div>
 
-      <!-- <a routerLink="/vendor-application" class="apply-cta-btn">
-        Apply as Vendor
-      </a> -->
+      <a mat-flat-button routerLink="/vendor-application" class="apply-cta-btn">
+        <mat-icon>storefront</mat-icon>
+        <span>Apply as Vendor</span>
+      </a>
     </div>
 
     <!-- Search & Category Filter -->
     <div class="toolbar">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-3.5-3.5"></path>
-        </svg>
-        <input type="search" placeholder="Search vendors by name or category..." [value]="searchTerm()"
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput type="search" placeholder="Search vendors by name or category..." [value]="searchTerm()"
           (input)="onSearchInput($event)" aria-label="Search vendors" />
-      </div>
+      </mat-form-field>
 
-      <select class="category-select" [value]="selectedCategoryId()" (change)="onCategoryChange($event)"
-        aria-label="Filter by category">
-        <option [value]="0">All Categories</option>
-        @for (cat of categories(); track cat.id) {
-        <option [value]="cat.id">{{ cat.name }}</option>
-        }
-      </select>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="category-field">
+        <mat-label>Category</mat-label>
+        <mat-select [value]="selectedCategoryId()" (valueChange)="onCategoryValueChange($event)">
+          <mat-option [value]="0">All Categories</mat-option>
+          @for (cat of categories(); track cat.id) {
+          <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     </div>
 
     @if (isLoading()) {
-    <div class="state-card">
-      <span class="loading-spinner" aria-hidden="true"></span>
+    <mat-card appearance="outlined" class="state-card app-surface-card">
+      <mat-spinner diameter="36"></mat-spinner>
       <p>Loading our vendors...</p>
-    </div>
+    </mat-card>
     } @else if (errorMessage()) {
-    <div class="state-card error">
+    <mat-card appearance="outlined" class="state-card app-surface-card error">
+      <mat-icon class="state-icon">error_outline</mat-icon>
       <p>{{ errorMessage() }}</p>
-      <button type="button" class="retry-btn" (click)="loadPublishedVendors()">Try Again</button>
-    </div>
+      <button mat-flat-button (click)="loadPublishedVendors()">Try Again</button>
+    </mat-card>
     } @else if (filteredVendors().length === 0) {
-    <div class="state-card">
+    <mat-card appearance="outlined" class="state-card app-surface-card">
+      <mat-icon class="state-icon">store_mall_directory</mat-icon>
       <h3>No published vendors found</h3>
       <p>Try adjusting your search or category filter.</p>
-    </div>
+    </mat-card>
     } @else {
     <div class="vendors-grid">
       @for (vendor of filteredVendors(); track vendor.id) {
-      <article class="vendor-card" (click)="openVendorProfile(vendor.id, $event)">
+      <mat-card appearance="outlined" class="vendor-card app-surface-card"
+        (click)="openVendorProfile(vendor.id, $event)">
         <div class="vendor-media">
           @if (vendor.logoUrl) {
           <img [src]="vendor.logoUrl" [alt]="vendor.businessName" loading="lazy" />
@@ -64,24 +67,25 @@
           }
         </div>
 
-        <div class="vendor-body">
+        <mat-card-content class="vendor-body">
           <h3>
             <a [routerLink]="['/vendors', vendor.id]" class="vendor-title-link">
               {{ vendor.businessName }}
             </a>
           </h3>
           <span class="vendor-category">{{ vendor.categoryName }}</span>
-          <p>
+          <p class="vendor-desc">
             {{ vendor.description || 'Explore this vendor profile for services and contact details.' }}
           </p>
+        </mat-card-content>
 
-          <div class="vendor-footer">
-            <a [routerLink]="['/vendors', vendor.id]" class="view-profile-btn">
-              View Profile
-            </a>
-          </div>
-        </div>
-      </article>
+        <mat-card-actions class="vendor-footer">
+          <a mat-stroked-button [routerLink]="['/vendors', vendor.id]" class="full-btn">
+            <span>View Profile</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </mat-card-actions>
+      </mat-card>
       }
     </div>
     }

@@ -1,6 +1,12 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 
 export type InfoPageKind = 'faq' | 'terms' | 'privacy' | 'contact';
 
@@ -17,7 +23,16 @@ interface PolicySection {
 @Component({
   selector: 'app-info-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatExpansionModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule
+  ],
   templateUrl: './info-page.html',
   styleUrl: './info-page.scss'
 })
@@ -26,7 +41,6 @@ export class InfoPageComponent implements OnInit {
   private fb = inject(FormBuilder);
 
   readonly pageKind = signal<InfoPageKind>('faq');
-  readonly openFaqIndex = signal<number | null>(0);
   readonly contactSent = signal(false);
 
   readonly contactForm = this.fb.nonNullable.group({
@@ -115,10 +129,6 @@ export class InfoPageComponent implements OnInit {
     if (kind) {
       this.pageKind.set(kind);
     }
-  }
-
-  toggleFaq(index: number): void {
-    this.openFaqIndex.update((current) => (current === index ? null : index));
   }
 
   submitContact(): void {

@@ -1,37 +1,35 @@
 <section class="vendor-profile-page">
   <div class="profile-container">
     @if (backEventId(); as eventId) {
-      <a [routerLink]="['/events', eventId]" class="back-link">
-        <span aria-hidden="true">&larr;</span>
-        Back to Event Details
+      <a mat-button [routerLink]="['/events', eventId]" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to Event Details</span>
       </a>
     } @else {
-      <a routerLink="/" class="back-link">
-        <span aria-hidden="true">&larr;</span>
-        Back to Home
+      <a mat-button routerLink="/vendors" class="back-link">
+        <mat-icon>arrow_back</mat-icon>
+        <span>Back to Our Vendors</span>
       </a>
     }
 
     @if (isLoading()) {
-      <div class="state-card">
-        <span class="loading-spinner" aria-hidden="true"></span>
+      <mat-card appearance="outlined" class="state-card app-surface-card">
+        <mat-spinner diameter="36"></mat-spinner>
         <p>Loading vendor profile...</p>
-      </div>
+      </mat-card>
     } @else if (errorMessage()) {
-      <div class="state-card error">
+      <mat-card appearance="outlined" class="state-card app-surface-card error">
+        <mat-icon class="state-icon">error_outline</mat-icon>
         <h2>Could not load vendor profile</h2>
         <p>{{ errorMessage() }}</p>
         <div class="state-actions">
-          <button type="button" class="primary-btn" (click)="retry()">Try Again</button>
-          <a routerLink="/" class="secondary-btn">Return Home</a>
+          <button mat-flat-button (click)="retry()">Try Again</button>
+          <a mat-stroked-button routerLink="/">Return Home</a>
         </div>
-      </div>
+      </mat-card>
     } @else if (vendor(); as v) {
-      <!-- Cover & Header Card -->
-      <article class="profile-hero-card">
-        <div class="cover-banner">
-          <div class="cover-pattern"></div>
-        </div>
+      <mat-card appearance="outlined" class="profile-hero-card app-surface-card">
+        <div class="cover-banner"></div>
 
         <div class="profile-header-body">
           <div class="profile-avatar-wrap">
@@ -47,27 +45,21 @@
           <div class="profile-identity">
             <div class="title-row">
               <h1>{{ v.businessName }}</h1>
-              <span class="status-pill" [class.published]="v.isPublished">
+              <span class="status-chip" [class.approved]="v.isPublished" [class.pending]="!v.isPublished">
                 {{ v.isPublished ? 'Published' : 'Registered' }}
               </span>
             </div>
 
             <div class="meta-chips">
               <span class="meta-chip">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                  <path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
-                  <circle cx="7" cy="7" r="1.5"></circle>
-                </svg>
-                {{ categoryName() }}
+                <mat-icon>sell</mat-icon>
+                <span>{{ categoryName() }}</span>
               </span>
 
               @if (v.contactPerson) {
                 <span class="meta-chip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="8" r="4"></circle>
-                    <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6"></path>
-                  </svg>
-                  {{ v.contactPerson }}
+                  <mat-icon>person</mat-icon>
+                  <span>{{ v.contactPerson }}</span>
                 </span>
               }
             </div>
@@ -75,117 +67,86 @@
 
           <div class="profile-actions">
             @if (v.email) {
-              <a [href]="'mailto:' + v.email" class="primary-btn">
-                Contact Vendor
+              <a mat-flat-button [href]="'mailto:' + v.email">
+                <mat-icon>mail</mat-icon>
+                <span>Contact Vendor</span>
               </a>
             } @else if (v.phone) {
-              <a [href]="'tel:' + v.phone" class="primary-btn">
-                Contact Vendor
+              <a mat-flat-button [href]="'tel:' + v.phone">
+                <mat-icon>call</mat-icon>
+                <span>Contact Vendor</span>
               </a>
             }
-            <button type="button" class="secondary-btn" (click)="shareProfile()">
-              {{ copiedLink() ? 'Copied Link!' : 'Share' }}
+            <button mat-stroked-button (click)="shareProfile()">
+              <mat-icon>share</mat-icon>
+              <span>{{ copiedLink() ? 'Copied Link!' : 'Share' }}</span>
             </button>
           </div>
         </div>
-      </article>
+      </mat-card>
 
-      <!-- Tabs Bar -->
-      <div class="tabs-bar" role="tablist" aria-label="Vendor profile sections">
-        <button
-          type="button"
-          role="tab"
-          class="tab-btn"
-          [class.active]="activeTab() === 'about'"
-          [attr.aria-selected]="activeTab() === 'about'"
-          (click)="selectTab('about')"
-        >
-          About
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tab-btn"
-          [class.active]="activeTab() === 'services'"
-          [attr.aria-selected]="activeTab() === 'services'"
-          (click)="selectTab('services')"
-        >
-          Services
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tab-btn"
-          [class.active]="activeTab() === 'gallery'"
-          [attr.aria-selected]="activeTab() === 'gallery'"
-          (click)="selectTab('gallery')"
-        >
-          Gallery
-        </button>
-        <button
-          type="button"
-          role="tab"
-          class="tab-btn"
-          [class.active]="activeTab() === 'reviews'"
-          [attr.aria-selected]="activeTab() === 'reviews'"
-          (click)="selectTab('reviews')"
-        >
-          Reviews
-        </button>
-      </div>
-
-      <!-- Content Grid -->
       <div class="profile-grid">
-        <div class="main-panel">
-          @switch (activeTab()) {
-            @case ('about') {
-              <h2>About {{ v.businessName }}</h2>
-              <p class="vendor-description">
-                {{ v.description || 'No business description has been provided yet.' }}
-              </p>
-
-              @if (v.logoUrl) {
-                <div class="showcase-media">
-                  <img [src]="v.logoUrl" [alt]="v.businessName" />
-                </div>
-              }
-            }
-
-            @case ('services') {
-              <h2>Services &amp; Category</h2>
-              <div class="service-box">
-                <span class="service-badge">{{ categoryName() }}</span>
-                <p>
-                  {{ v.description || 'Services and offerings details coming soon.' }}
+        <mat-card appearance="outlined" class="main-panel app-surface-card">
+          <mat-tab-group
+            [selectedIndex]="selectedTabIndex()"
+            (selectedIndexChange)="onTabIndexChange($event)"
+          >
+            <mat-tab label="About">
+              <div class="tab-body">
+                <h2>About {{ v.businessName }}</h2>
+                <p class="vendor-description">
+                  {{ v.description || 'No business description has been provided yet.' }}
                 </p>
-              </div>
-            }
 
-            @case ('gallery') {
-              <h2>Vendor Gallery</h2>
-              @if (v.logoUrl) {
-                <div class="showcase-media">
-                  <img [src]="v.logoUrl" [alt]="v.businessName" />
+                @if (v.logoUrl) {
+                  <div class="showcase-media">
+                    <img [src]="v.logoUrl" [alt]="v.businessName" />
+                  </div>
+                }
+              </div>
+            </mat-tab>
+
+            <mat-tab label="Services">
+              <div class="tab-body">
+                <h2>Services &amp; Category</h2>
+                <div class="service-box">
+                  <span class="service-badge">{{ categoryName() }}</span>
+                  <p>
+                    {{ v.description || 'Services and offerings details coming soon.' }}
+                  </p>
                 </div>
-              } @else {
+              </div>
+            </mat-tab>
+
+            <mat-tab label="Gallery">
+              <div class="tab-body">
+                <h2>Vendor Gallery</h2>
+                @if (v.logoUrl) {
+                  <div class="showcase-media">
+                    <img [src]="v.logoUrl" [alt]="v.businessName" />
+                  </div>
+                } @else {
+                  <div class="empty-box">
+                    <p>No gallery photos have been added for this vendor yet.</p>
+                  </div>
+                }
+              </div>
+            </mat-tab>
+
+            <mat-tab label="Reviews">
+              <div class="tab-body">
+                <h2>Customer Reviews</h2>
                 <div class="empty-box">
-                  <p>No gallery photos have been added for this vendor yet.</p>
+                  <p>Customer reviews and ratings will appear here soon.</p>
                 </div>
-              }
-            }
-
-            @case ('reviews') {
-              <h2>Customer Reviews</h2>
-              <div class="empty-box">
-                <p>Customer reviews and ratings will appear here soon.</p>
               </div>
-            }
-          }
-        </div>
+            </mat-tab>
+          </mat-tab-group>
+        </mat-card>
 
-        <!-- Contact & Details Sidebar -->
-        <aside class="contact-sidebar">
+        <mat-card appearance="outlined" class="contact-sidebar app-surface-card">
           <h3>Contact Details</h3>
+          <mat-divider></mat-divider>
 
           @if (v.contactPerson) {
             <div class="contact-row">
@@ -225,7 +186,7 @@
               </a>
             </div>
           }
-        </aside>
+        </mat-card>
       </div>
     }
   </div>

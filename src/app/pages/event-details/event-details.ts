@@ -1,8 +1,14 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTabsModule } from '@angular/material/tabs';
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { Event as EventItem } from '../../features/public/events/models/event.model';
@@ -24,11 +30,21 @@ import {
 } from '../../features/public/vendors/utils/vendor-format.util';
 
 type EventDetailsTab = 'about' | 'details' | 'vendors' | 'gallery';
+const TAB_ORDER: EventDetailsTab[] = ['about', 'details', 'vendors', 'gallery'];
 
 @Component({
   selector: 'app-event-details',
   standalone: true,
-  imports: [RouterLink, DatePipe],
+  imports: [
+    RouterLink,
+    DatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatDividerModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatTabsModule
+  ],
   templateUrl: './event-details.html',
   styleUrl: './event-details.scss'
 })
@@ -43,6 +59,7 @@ export class EventDetailsComponent implements OnInit {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly activeTab = signal<EventDetailsTab>('about');
+  readonly selectedTabIndex = computed(() => TAB_ORDER.indexOf(this.activeTab()));
 
   readonly participatingVendors = signal<ParticipatingVendor[]>([]);
   readonly isLoadingVendors = signal(false);
@@ -149,6 +166,25 @@ export class EventDetailsComponent implements OnInit {
     }
   }
 
+  selectTab(tab: EventDetailsTab): void {
+    this.activeTab.set(tab);
+  }
+
+  onTabIndexChange(index: number): void {
+    const tab = TAB_ORDER[index];
+    if (tab) {
+      this.activeTab.set(tab);
+    }
+  }
+
+  formatTime(value: string | null | undefined): string {
+    return formatEventTime(value);
+  }
+
+  isExpired(eventDate: string | null | undefined): boolean {
+    return isEventExpired(eventDate);
+  }
+
   getVendorInitials(name: string): string {
     return getVendorInitials(name);
   }
@@ -161,18 +197,6 @@ export class EventDetailsComponent implements OnInit {
     this.router.navigate(['/vendors', vendorId], {
       queryParams: { eventId }
     });
-  }
-
-  selectTab(tab: EventDetailsTab): void {
-    this.activeTab.set(tab);
-  }
-
-  formatTime(value: string | null | undefined): string {
-    return formatEventTime(value);
-  }
-
-  isExpired(eventDate: string | null | undefined): boolean {
-    return isEventExpired(eventDate);
   }
 
   getStatusClass(status: string | null | undefined): string {

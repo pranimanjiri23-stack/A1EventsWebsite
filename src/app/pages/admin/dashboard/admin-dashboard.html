@@ -1,310 +1,287 @@
-<section class="dashboard-page">
-  <!-- Header Row -->
-  <div class="dashboard-header">
+<div class="dashboard-page">
+  <div class="page-header">
     <div>
       <h1>Dashboard</h1>
-      <p>Welcome back! Here's what's happening with your events.</p>
+      <p>Welcome back! Here's what's happening with your events and vendors.</p>
     </div>
 
-    <button
-      type="button"
-      class="refresh-dashboard-btn"
-      (click)="loadDashboardData()"
-      [disabled]="isLoading()"
-    >
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-        <path d="M21 3v6h-6"></path>
-      </svg>
-      <span>{{ isLoading() ? 'Refreshing...' : 'Refresh' }}</span>
-    </button>
-  </div>
-
-  @if (actionNotice()) {
-    <div class="dashboard-banner success" role="status">
-      <span>{{ actionNotice() }}</span>
-      <button type="button" class="dismiss-btn" (click)="actionNotice.set('')" aria-label="Dismiss notice">
-        &times;
+    <div class="header-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        (click)="loadDashboardData()"
+        [disabled]="isLoading()"
+      >
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
       </button>
+      <a mat-flat-button color="primary" routerLink="/admin/events">
+        <mat-icon>event_note</mat-icon>
+        <span>Manage Events</span>
+      </a>
     </div>
-  }
+  </div>
 
   @if (errorMessage()) {
-    <div class="dashboard-banner error" role="alert">
+    <div class="alert-banner error" role="alert">
+      <mat-icon>error_outline</mat-icon>
       <span>{{ errorMessage() }}</span>
-      <button type="button" class="retry-inline-btn" (click)="loadDashboardData()">Retry</button>
     </div>
   }
 
-  <!-- KPI Cards -->
-  <div class="kpi-grid">
-    @for (card of kpiCards(); track card.id) {
-      <article class="kpi-card">
-        <div class="kpi-icon" [class]="card.tone" aria-hidden="true">
-          @switch (card.id) {
-            @case ('events') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
-                <path d="M8 2v4M16 2v4M3 10h18"></path>
-              </svg>
-            }
-            @case ('vendors') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <circle cx="9" cy="8" r="3.2"></circle>
-                <path d="M3 19c0-3 2.5-5 6-5s6 2 6 5"></path>
-                <circle cx="17" cy="9" r="2.3"></circle>
-                <path d="M16 14.5c2.4.4 4.5 2 4.5 4.5"></path>
-              </svg>
-            }
-            @case ('pending') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <path d="M14 2v6h6M9 14l2 2 4-4"></path>
-              </svg>
-            }
-            @case ('published') {
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <circle cx="12" cy="12" r="9"></circle>
-                <path d="m8.5 12.5 2.4 2.4 4.8-4.8"></path>
-              </svg>
-            }
-          }
-        </div>
+  @if (actionNotice()) {
+    <div class="alert-banner success" role="status">
+      <mat-icon>check_circle_outline</mat-icon>
+      <span>{{ actionNotice() }}</span>
+    </div>
+  }
 
-        <div class="kpi-body">
-          <span class="kpi-label">{{ card.label }}</span>
-          <strong class="kpi-value">{{ isLoading() ? '--' : card.value }}</strong>
-          <div class="kpi-trend">
-            <span class="trend-note">{{ card.subtext }}</span>
+  @if (isLoading()) {
+    <div class="loading-box">
+      <mat-spinner diameter="36"></mat-spinner>
+      <p>Loading live dashboard metrics...</p>
+    </div>
+  } @else {
+    <section class="kpi-grid" aria-label="Key performance metrics">
+      @for (card of kpiCards(); track card.id) {
+        <mat-card class="kpi-card app-surface-card" appearance="outlined">
+          <div class="kpi-top">
+            <div class="kpi-icon-wrap" [class]="'tone-' + card.tone">
+              <mat-icon>
+                @switch (card.id) {
+                  @case ('events') { event_available }
+                  @case ('vendors') { storefront }
+                  @case ('pending') { hourglass_top }
+                  @default { verified }
+                }
+              </mat-icon>
+            </div>
+            <span class="kpi-label">{{ card.label }}</span>
+          </div>
+
+          <div class="kpi-value">{{ card.value }}</div>
+          <div class="kpi-subtext">{{ card.subtext }}</div>
+        </mat-card>
+      }
+    </section>
+
+    <section class="charts-grid">
+      <mat-card class="chart-card app-surface-card" appearance="outlined">
+        <div class="card-head">
+          <div>
+            <h2>Events Overview</h2>
+            <p>Monthly schedule breakdown across the year</p>
+          </div>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="dot upcoming"></span>Upcoming</span>
+            <span class="legend-item"><span class="dot ongoing"></span>Today</span>
+            <span class="legend-item"><span class="dot completed"></span>Past / Closed</span>
           </div>
         </div>
-      </article>
-    }
-  </div>
 
-  <!-- Charts Row -->
-  <div class="charts-grid">
-    <!-- Events Overview Bar Chart -->
-    <article class="panel-card">
-      <div class="panel-header">
-        <h2>Events Overview</h2>
-      </div>
-
-      <div class="overview-chart-layout">
-        <div class="bar-chart-area">
+        <div class="bar-chart-wrap">
           <div class="y-axis">
             @for (tick of yAxisTicks(); track $index) {
               <span>{{ tick }}</span>
             }
           </div>
 
-          <div class="bars-plot">
-            <div class="grid-lines" aria-hidden="true">
-              @for (tick of yAxisTicks(); track $index) {
-                <div class="grid-line"></div>
-              }
-            </div>
-
-            <div class="bars-row">
-              @for (stat of monthlyStats(); track stat.month) {
-                <div
-                  class="bar-column"
-                  [title]="stat.month + ': Upcoming ' + stat.upcoming + ', Ongoing ' + stat.ongoing + ', Completed ' + stat.completed"
-                >
-                  <div class="bar-stack">
-                    <div
-                      class="bar-seg upcoming"
-                      [style.height.%]="barSegmentPercent(stat.upcoming)"
-                    ></div>
-                    <div
-                      class="bar-seg ongoing"
-                      [style.height.%]="barSegmentPercent(stat.ongoing)"
-                    ></div>
+          <div class="bars-grid">
+            @for (bar of monthlyStats(); track bar.month) {
+              <div class="bar-col">
+                <div class="bar-track" [matTooltip]="bar.month + ': ' + (bar.upcoming + bar.ongoing + bar.completed) + ' events'">
+                  @if (bar.completed > 0) {
                     <div
                       class="bar-seg completed"
-                      [style.height.%]="barSegmentPercent(stat.completed)"
+                      [style.height.%]="barSegmentPercent(bar.completed)"
                     ></div>
-                  </div>
-                  <span class="x-label">{{ stat.month }}</span>
+                  }
+                  @if (bar.ongoing > 0) {
+                    <div
+                      class="bar-seg ongoing"
+                      [style.height.%]="barSegmentPercent(bar.ongoing)"
+                    ></div>
+                  }
+                  @if (bar.upcoming > 0) {
+                    <div
+                      class="bar-seg upcoming"
+                      [style.height.%]="barSegmentPercent(bar.upcoming)"
+                    ></div>
+                  }
+                </div>
+                <span class="bar-label">{{ bar.month }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="donut-card app-surface-card" appearance="outlined">
+        <div class="card-head">
+          <div>
+            <h2>Vendor Categories</h2>
+            <p>Distribution by business type</p>
+          </div>
+        </div>
+
+        @if (donutSegments().length === 0) {
+          <div class="empty-inline">No vendor category data available yet.</div>
+        } @else {
+          <div class="donut-layout">
+            <div class="donut-svg-wrap">
+              <svg viewBox="0 0 140 140" class="donut-svg" aria-label="Vendor categories breakdown">
+                <circle
+                  cx="70"
+                  cy="70"
+                  r="56"
+                  fill="none"
+                  stroke="#eef2ff"
+                  stroke-width="18"
+                ></circle>
+                @for (seg of donutSegments(); track seg.name) {
+                  <circle
+                    cx="70"
+                    cy="70"
+                    r="56"
+                    fill="none"
+                    [attr.stroke]="seg.color"
+                    stroke-width="18"
+                    [attr.stroke-dasharray]="seg.dashArray"
+                    [attr.stroke-dashoffset]="seg.dashOffset"
+                    stroke-linecap="butt"
+                  ></circle>
+                }
+              </svg>
+              <div class="donut-center">
+                <strong>{{ totalVendors() }}</strong>
+                <span>Vendors</span>
+              </div>
+            </div>
+
+            <div class="donut-legend">
+              @for (item of categoryShares(); track item.name) {
+                <div class="donut-legend-row">
+                  <span class="legend-left">
+                    <span class="dot" [style.background]="item.color"></span>
+                    <span>{{ item.name }}</span>
+                  </span>
+                  <strong>{{ item.count }}</strong>
                 </div>
               }
             </div>
           </div>
-        </div>
-
-        <ul class="chart-legend">
-          <li><span class="dot upcoming"></span>Upcoming</li>
-          <li><span class="dot ongoing"></span>Ongoing</li>
-          <li><span class="dot completed"></span>Completed</li>
-        </ul>
-      </div>
-    </article>
-
-    <!-- Vendor Categories Donut Chart -->
-    <article class="panel-card">
-      <div class="panel-header">
-        <h2>Vendor Categories</h2>
-      </div>
-
-      <div class="donut-layout">
-        <div class="donut-visual">
-          <svg viewBox="0 0 150 150" class="donut-svg" aria-label="Vendor categories breakdown">
-            <circle cx="75" cy="75" r="56" fill="none" stroke="#f1eff8" stroke-width="20"></circle>
-
-            @for (seg of donutSegments(); track seg.name) {
-              <circle
-                cx="75"
-                cy="75"
-                r="56"
-                fill="none"
-                [attr.stroke]="seg.color"
-                stroke-width="20"
-                [attr.stroke-dasharray]="seg.dashArray"
-                [attr.stroke-dashoffset]="seg.dashOffset"
-                transform="rotate(-90 75 75)"
-              ></circle>
-            }
-          </svg>
-
-          <div class="donut-center">
-            <strong>{{ totalVendors() }}</strong>
-            <span>Vendors</span>
-          </div>
-        </div>
-
-        @if (categoryShares().length === 0) {
-          <p class="empty-inline-note">No registered vendors yet.</p>
-        } @else {
-          <ul class="donut-legend">
-            @for (cat of categoryShares(); track cat.name) {
-              <li>
-                <span class="legend-left">
-                  <span class="dot" [style.background]="cat.color"></span>
-                  <span>{{ cat.name }}</span>
-                </span>
-                <strong>{{ cat.count }}</strong>
-              </li>
-            }
-          </ul>
         }
-      </div>
-    </article>
-  </div>
+      </mat-card>
+    </section>
 
-  <!-- Bottom Row -->
-  <div class="bottom-grid">
-    <!-- Recent Vendor Applications -->
-    <article class="panel-card">
-      <div class="panel-header">
-        <h2>Recent Vendor Applications</h2>
-        <a routerLink="/admin/events" class="view-all-link">Manage in Events</a>
-      </div>
+    <section class="bottom-grid">
+      <mat-card class="applications-card app-surface-card" appearance="outlined">
+        <div class="card-head">
+          <div>
+            <h2>Recent Vendor Applications</h2>
+            <p>Approve or decline pending vendor requests</p>
+          </div>
+          <a mat-button color="primary" routerLink="/admin/events">
+            <span>View All</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </a>
+        </div>
 
-      @if (recentApplications().length === 0) {
-        <p class="empty-inline-note">No vendor applications have been submitted yet.</p>
-      } @else {
-        <div class="table-scroll">
-          <table class="applications-table">
-            <thead>
-              <tr>
-                <th>Business Name</th>
-                <th>Category</th>
-                <th>Applied On</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (app of recentApplications(); track app.id) {
+        @if (recentApplications().length === 0) {
+          <div class="empty-inline">No matching vendor applications found.</div>
+        } @else {
+          <div class="table-wrap">
+            <table class="apps-table">
+              <thead>
                 <tr>
-                  <td>
-                    <div class="business-cell">{{ app.businessName }}</div>
-                    <div class="sub-cell">{{ app.eventName }}</div>
-                  </td>
-                  <td>{{ app.category }}</td>
-                  <td class="date-cell">
-                    {{ app.appliedAt ? (app.appliedAt | date:'MMM d, y') : '--' }}
-                  </td>
-                  <td>
-                    <span class="status-pill" [class]="getStatusClass(app.status)">
-                      {{ app.status }}
-                    </span>
-                  </td>
-                  <td class="actions-cell">
-                    <div class="row-actions">
-                      <button
-                        type="button"
-                        class="mini-icon-btn like"
-                        title="Approve"
-                        aria-label="Approve"
-                        [disabled]="
-                          reviewingAppId() === app.id ||
-                          (app.status.toLowerCase() === 'approved' && app.isPublished)
-                        "
-                        (click)="approveApplication(app)"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                          <path d="M7 10v12"></path>
-                          <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"></path>
-                        </svg>
-                      </button>
-                      <button
-                        type="button"
-                        class="mini-icon-btn dislike"
-                        title="Reject"
-                        aria-label="Reject"
-                        [disabled]="
-                          reviewingAppId() === app.id ||
-                          app.status.toLowerCase() === 'rejected'
-                        "
-                        (click)="rejectApplication(app)"
-                      >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                          <path d="M17 14V2"></path>
-                          <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"></path>
-                        </svg>
-                      </button>
-                    </div>
-                  </td>
+                  <th>Business</th>
+                  <th>Event</th>
+                  <th>Applied On</th>
+                  <th>Status</th>
+                  <th class="actions-col">Actions</th>
                 </tr>
-              }
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                @for (row of recentApplications(); track row.id) {
+                  <tr>
+                    <td>
+                      <div class="biz-cell">
+                        <strong>{{ row.businessName }}</strong>
+                        <span>{{ row.category }}</span>
+                      </div>
+                    </td>
+                    <td>{{ row.eventName }}</td>
+                    <td>{{ row.appliedAt ? (row.appliedAt | date: 'mediumDate') : '—' }}</td>
+                    <td>
+                      <span class="status-chip" [class]="getStatusClass(row.status)">
+                        {{ row.status }}
+                      </span>
+                    </td>
+                    <td class="actions-col">
+                      <div class="action-btns">
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="approve-btn"
+                          [disabled]="reviewingAppId() !== null || row.status === 'Approved'"
+                          (click)="approveApplication(row)"
+                          matTooltip="Approve & Publish Vendor"
+                          aria-label="Approve application"
+                        >
+                          <mat-icon>thumb_up</mat-icon>
+                        </button>
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="reject-btn"
+                          [disabled]="reviewingAppId() !== null || row.status === 'Rejected'"
+                          (click)="rejectApplication(row)"
+                          matTooltip="Reject Application"
+                          aria-label="Reject application"
+                        >
+                          <mat-icon>thumb_down</mat-icon>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </mat-card>
+
+      <mat-card class="upcoming-card app-surface-card" appearance="outlined">
+        <div class="card-head">
+          <div>
+            <h2>Upcoming Events</h2>
+            <p>Next approved public events</p>
+          </div>
+          <a mat-button color="primary" routerLink="/admin/events">View All</a>
         </div>
-      }
-    </article>
 
-    <!-- Upcoming Events -->
-    <article class="panel-card">
-      <div class="panel-header">
-        <h2>Upcoming Events</h2>
-        <a routerLink="/admin/events" class="view-all-link">View All</a>
-      </div>
-
-      @if (topUpcomingEvents().length === 0) {
-        <p class="empty-inline-note">No upcoming published events scheduled.</p>
-      } @else {
-        <div class="upcoming-list">
-          @for (event of topUpcomingEvents(); track event.id) {
-            <a [routerLink]="['/events', event.id]" class="upcoming-item">
-              @if (event.imageUrl) {
-                <img [src]="event.imageUrl" [alt]="event.name" loading="lazy" />
-              } @else {
-                <div class="upcoming-placeholder" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                    <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
-                    <path d="M8 2v4M16 2v4M3 10h18"></path>
-                  </svg>
+        @if (topUpcomingEvents().length === 0) {
+          <div class="empty-inline">No upcoming events match your search.</div>
+        } @else {
+          <div class="upcoming-list">
+            @for (ev of topUpcomingEvents(); track ev.id) {
+              <a class="upcoming-row" routerLink="/admin/events">
+                <img
+                  class="upcoming-thumb"
+                  [src]="ev.imageUrl || '/brand-logo.webp'"
+                  [alt]="ev.name"
+                />
+                <div class="upcoming-info">
+                  <strong>{{ ev.name }}</strong>
+                  <span>{{ ev.eventDate | date: 'mediumDate' }} • {{ ev.location }}</span>
                 </div>
-              }
-              <div class="upcoming-meta">
-                <h3>{{ event.name }}</h3>
-                <p>{{ event.eventDate | date:'MMM d, y' }} &bull; {{ event.location }}</p>
-              </div>
-            </a>
-          }
-        </div>
-      }
-    </article>
-  </div>
-</section>
+                <mat-icon class="row-chevron">chevron_right</mat-icon>
+              </a>
+            }
+          </div>
+        }
+      </mat-card>
+    </section>
+  }
+</div>

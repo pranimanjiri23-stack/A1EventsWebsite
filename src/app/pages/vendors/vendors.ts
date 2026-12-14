@@ -1,5 +1,12 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { Category, Vendor } from '../../features/public/vendors/models/vendor.model';
@@ -13,7 +20,16 @@ export interface PublicVendorCard extends Vendor {
 @Component({
   selector: 'app-vendors-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    MatSelectModule
+  ],
   templateUrl: './vendors.html',
   styleUrl: './vendors.scss'
 })
@@ -81,9 +97,8 @@ export class VendorsPageComponent implements OnInit {
     this.searchTerm.set(input.value);
   }
 
-  onCategoryChange(event: globalThis.Event): void {
-    const select = event.target as HTMLSelectElement;
-    this.selectedCategoryId.set(Number(select.value) || 0);
+  onCategoryValueChange(value: number): void {
+    this.selectedCategoryId.set(Number(value) || 0);
   }
 
   getInitials(name: string): string {

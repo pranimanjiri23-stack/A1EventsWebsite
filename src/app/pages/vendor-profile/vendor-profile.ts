@@ -1,7 +1,13 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatTabsModule } from '@angular/material/tabs';
 import { catchError, forkJoin, of } from 'rxjs';
 
 import { Category, Vendor } from '../../features/public/vendors/models/vendor.model';
@@ -9,11 +15,20 @@ import { VendorService } from '../../features/public/vendors/services/vendor.ser
 import { getVendorInitials } from '../../features/public/vendors/utils/vendor-format.util';
 
 type VendorProfileTab = 'about' | 'services' | 'gallery' | 'reviews';
+const VENDOR_TABS: VendorProfileTab[] = ['about', 'services', 'gallery', 'reviews'];
 
 @Component({
   selector: 'app-vendor-profile',
   standalone: true,
-  imports: [RouterLink],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatDividerModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatTabsModule
+  ],
   templateUrl: './vendor-profile.html',
   styleUrl: './vendor-profile.scss'
 })
@@ -27,6 +42,7 @@ export class VendorProfileComponent implements OnInit {
   readonly isLoading = signal(true);
   readonly errorMessage = signal('');
   readonly activeTab = signal<VendorProfileTab>('about');
+  readonly selectedTabIndex = computed(() => VENDOR_TABS.indexOf(this.activeTab()));
   readonly copiedLink = signal(false);
   readonly backEventId = signal<number | null>(null);
 
@@ -89,6 +105,13 @@ export class VendorProfileComponent implements OnInit {
 
   selectTab(tab: VendorProfileTab): void {
     this.activeTab.set(tab);
+  }
+
+  onTabIndexChange(index: number): void {
+    const tab = VENDOR_TABS[index];
+    if (tab) {
+      this.activeTab.set(tab);
+    }
   }
 
   getInitials(name: string | null | undefined): string {

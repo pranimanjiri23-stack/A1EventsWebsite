@@ -2,93 +2,80 @@
   <div class="events-directory-container">
     <!-- Page Header -->
     <div class="page-header">
-      <div>
-        <span class="section-badge">EXPLORE A1 EVENTS</span>
-        <h1>All <span>Events</span></h1>
-        <p>
-          Browse upcoming events open for vendor applications, or review past expired events.
-        </p>
-      </div>
+      <span class="section-badge">EXPLORE A1 EVENTS</span>
+      <h1>All Events</h1>
+      <p>
+        Browse upcoming events open for vendor applications, or review past expired events.
+      </p>
     </div>
 
-    <!-- Search & Filter Bar -->
+    <!-- Search & Filter Toolbar -->
     <div class="toolbar">
-      <div class="search-box">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <path d="m20 20-3.5-3.5"></path>
-        </svg>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
         <input
+          matInput
           type="search"
           placeholder="Search events by name, location, or description..."
           [value]="searchTerm()"
           (input)="onSearchInput($event)"
           aria-label="Search events"
         />
-      </div>
+      </mat-form-field>
 
-      <div class="filter-pills" role="group" aria-label="Filter events by schedule">
-        <button
-          type="button"
-          class="pill-btn"
-          [class.active]="filterMode() === 'all'"
-          (click)="setFilter('all')"
-        >
+      <mat-chip-listbox
+        class="filter-chips"
+        aria-label="Filter events by schedule"
+        [value]="filterMode()"
+        (change)="setFilter($event.value || 'all')"
+      >
+        <mat-chip-option value="all">
           All ({{ upcomingEvents().length + expiredEvents().length }})
-        </button>
-        <button
-          type="button"
-          class="pill-btn"
-          [class.active]="filterMode() === 'upcoming'"
-          (click)="setFilter('upcoming')"
-        >
+        </mat-chip-option>
+        <mat-chip-option value="upcoming">
           Upcoming ({{ upcomingEvents().length }})
-        </button>
-        <button
-          type="button"
-          class="pill-btn"
-          [class.active]="filterMode() === 'expired'"
-          (click)="setFilter('expired')"
-        >
+        </mat-chip-option>
+        <mat-chip-option value="expired">
           Expired ({{ expiredEvents().length }})
-        </button>
-      </div>
+        </mat-chip-option>
+      </mat-chip-listbox>
     </div>
 
     @if (isLoading()) {
-      <div class="state-card">
-        <span class="loading-spinner" aria-hidden="true"></span>
+      <mat-card appearance="outlined" class="state-card app-surface-card">
+        <mat-spinner diameter="36"></mat-spinner>
         <p>Loading events...</p>
-      </div>
+      </mat-card>
     } @else if (errorMessage()) {
-      <div class="state-card error">
+      <mat-card appearance="outlined" class="state-card app-surface-card error">
+        <mat-icon class="state-icon">error_outline</mat-icon>
         <p>{{ errorMessage() }}</p>
-        <button type="button" class="primary-btn" (click)="loadEvents()">Try Again</button>
-      </div>
+        <button mat-flat-button (click)="loadEvents()">Try Again</button>
+      </mat-card>
     } @else {
       <!-- 1. UPCOMING EVENTS -->
       @if (filterMode() === 'all' || filterMode() === 'upcoming') {
         <section class="events-section">
           <div class="section-header">
             <h2>1. Upcoming Events</h2>
-            <span class="count-chip">{{ upcomingEvents().length }} Open</span>
+            <span class="status-chip approved">{{ upcomingEvents().length }} Open</span>
           </div>
 
           @if (upcomingEvents().length === 0) {
-            <div class="empty-section">
+            <mat-card appearance="outlined" class="empty-section app-surface-card">
               <p>No upcoming events match your search right now.</p>
-            </div>
+            </mat-card>
           } @else {
             <div class="events-grid">
               @for (event of upcomingEvents(); track event.id) {
-                <article class="event-card">
+                <mat-card appearance="outlined" class="event-card app-surface-card">
                   <div class="event-image">
                     @if (event.imageUrl) {
                       <img [src]="event.imageUrl" [alt]="event.name" loading="lazy" />
                     } @else {
-                      <div class="event-image-placeholder">
-                        <span class="placeholder-icon" aria-hidden="true">🎉</span>
-                        <span class="placeholder-text">A1 EVENTS</span>
+                      <div class="event-image-placeholder" aria-hidden="true">
+                        <mat-icon>celebration</mat-icon>
+                        <span>A1 EVENTS</span>
                       </div>
                     }
 
@@ -98,23 +85,17 @@
                     </div>
                   </div>
 
-                  <div class="event-content">
+                  <mat-card-content class="event-content">
                     <h3>{{ event.name }}</h3>
 
                     <div class="event-meta-list">
                       <div class="event-meta-row">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                          <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
-                          <circle cx="12" cy="11" r="2.2"></circle>
-                        </svg>
+                        <mat-icon>location_on</mat-icon>
                         <span>{{ event.location }}</span>
                       </div>
 
                       <div class="event-meta-row">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
-                          <path d="M8 2v4M16 2v4M3 10h18"></path>
-                        </svg>
+                        <mat-icon>calendar_today</mat-icon>
                         <span>
                           {{ event.eventDate | date:'MMM d, y' }} &bull;
                           {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
@@ -122,22 +103,22 @@
                       </div>
                     </div>
 
-                    <p>{{ event.description }}</p>
+                    <p class="event-desc">{{ event.description }}</p>
+                  </mat-card-content>
 
-                    <div class="event-footer">
-                      <a [routerLink]="['/events', event.id]" class="outline-btn">
-                        View Details
-                      </a>
-                      <a
-                        routerLink="/vendor-application"
-                        [queryParams]="{ eventId: event.id }"
-                        class="primary-btn"
-                      >
-                        Apply as Vendor
-                      </a>
-                    </div>
-                  </div>
-                </article>
+                  <mat-card-actions class="event-footer">
+                    <a mat-stroked-button [routerLink]="['/events', event.id]">
+                      View Details
+                    </a>
+                    <a
+                      mat-flat-button
+                      routerLink="/vendor-application"
+                      [queryParams]="{ eventId: event.id }"
+                    >
+                      Apply as Vendor
+                    </a>
+                  </mat-card-actions>
+                </mat-card>
               }
             </div>
           }
@@ -153,20 +134,20 @@
           </div>
 
           @if (expiredEvents().length === 0) {
-            <div class="empty-section">
+            <mat-card appearance="outlined" class="empty-section app-surface-card">
               <p>No expired events found.</p>
-            </div>
+            </mat-card>
           } @else {
             <div class="events-grid">
               @for (event of expiredEvents(); track event.id) {
-                <article class="event-card expired-card">
+                <mat-card appearance="outlined" class="event-card expired-card">
                   <div class="event-image">
                     @if (event.imageUrl) {
                       <img [src]="event.imageUrl" [alt]="event.name" loading="lazy" />
                     } @else {
-                      <div class="event-image-placeholder">
-                        <span class="placeholder-icon" aria-hidden="true">🎉</span>
-                        <span class="placeholder-text">A1 EVENTS</span>
+                      <div class="event-image-placeholder" aria-hidden="true">
+                        <mat-icon>celebration</mat-icon>
+                        <span>A1 EVENTS</span>
                       </div>
                     }
 
@@ -178,23 +159,17 @@
                     </div>
                   </div>
 
-                  <div class="event-content">
+                  <mat-card-content class="event-content">
                     <h3>{{ event.name }}</h3>
 
                     <div class="event-meta-list">
                       <div class="event-meta-row">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                          <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
-                          <circle cx="12" cy="11" r="2.2"></circle>
-                        </svg>
+                        <mat-icon>location_on</mat-icon>
                         <span>{{ event.location }}</span>
                       </div>
 
                       <div class="event-meta-row">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                          <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
-                          <path d="M8 2v4M16 2v4M3 10h18"></path>
-                        </svg>
+                        <mat-icon>calendar_today</mat-icon>
                         <span>
                           {{ event.eventDate | date:'MMM d, y' }} &bull;
                           {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
@@ -202,16 +177,18 @@
                       </div>
                     </div>
 
-                    <p>{{ event.description }}</p>
+                    <p class="event-desc">{{ event.description }}</p>
+                  </mat-card-content>
 
-                    <div class="event-footer">
-                      <a [routerLink]="['/events', event.id]" class="outline-btn">
-                        View Details
-                      </a>
-                      <span class="closed-label">Applications Closed</span>
-                    </div>
-                  </div>
-                </article>
+                  <mat-card-actions class="event-footer">
+                    <a mat-stroked-button [routerLink]="['/events', event.id]">
+                      View Details
+                    </a>
+                    <button mat-stroked-button disabled>
+                      Applications Closed
+                    </button>
+                  </mat-card-actions>
+                </mat-card>
               }
             </div>
           }

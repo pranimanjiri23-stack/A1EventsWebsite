@@ -2,6 +2,14 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatStepperModule } from '@angular/material/stepper';
 import { switchMap } from 'rxjs';
 
 import { Event as EventItem } from '../../features/public/events/models/event.model';
@@ -22,7 +30,18 @@ type ApplicationStep = 1 | 2 | 3;
 @Component({
   selector: 'app-vendor-application',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    MatSelectModule,
+    MatStepperModule
+  ],
   templateUrl: './vendor-application.html',
   styleUrl: './vendor-application.scss'
 })
@@ -123,7 +142,7 @@ export class VendorApplicationComponent implements OnInit {
         }
       },
       error: () => {
-        // If events fail to load when an eventId was passed, keep preselected eventId usable
+        // Keep preselected eventId usable if events list fails to load
       }
     });
   }
@@ -144,6 +163,13 @@ export class VendorApplicationComponent implements OnInit {
   ): boolean {
     const control = this.form.controls[field];
     return control.invalid && (control.touched || this.stepAttempted()[step]);
+  }
+
+  onStepSelectionChange(index: number): void {
+    const targetStep = (index + 1) as ApplicationStep;
+    if (targetStep < this.currentStep()) {
+      this.currentStep.set(targetStep);
+    }
   }
 
   goToNextStep(): void {

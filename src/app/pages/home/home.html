@@ -1,299 +1,170 @@
 <!-- HERO BANNER -->
-
 <section class="hero-banner">
-
   <div class="hero-overlay"></div>
 
-  <div class="hero-banner-container">
-
-    <div class="hero-banner-content">
-
-      <span class="hero-eyebrow">
-        CREATE MEMORABLE MOMENTS
-      </span>
-
-      <h1>
-        Events That<br>
-        Bring People Together
-      </h1>
-
+  <div class="hero-container">
+    <div class="hero-content">
+      <span class="hero-eyebrow">CURATED EXPERIENCES &amp; LOCAL VENDORS</span>
+      <h1>Events That Bring People Together</h1>
       <p>
-        Discover amazing events, talented vendors and
-        create unforgettable experiences.
+        Discover live festivals, expos, and community markets &mdash; or apply
+        as a verified vendor to showcase your business with A1 Events.
       </p>
 
+      <div class="hero-cta-row">
+        <a mat-flat-button routerLink="/events" class="hero-primary-btn">
+          <mat-icon>event</mat-icon>
+          <span>Explore All Events</span>
+        </a>
+        <a mat-stroked-button routerLink="/vendors" class="hero-secondary-btn">
+          <mat-icon>storefront</mat-icon>
+          <span>Browse Our Vendors</span>
+        </a>
+      </div>
     </div>
-
   </div>
-
 </section>
 
-
-
-<!-- =====================================
-     UPCOMING EVENTS
-===================================== -->
-
+<!-- UPCOMING EVENTS -->
 <section class="upcoming-events" id="upcoming-events">
-
-  <div class="events-container">
-
-    <!-- Section Heading -->
-
-    <div class="events-heading">
-
-      <div class="events-heading-content">
-
-        <span class="section-badge">
-          DON'T MISS OUT
-        </span>
-
-        <h2>
-          Upcoming <span>Events</span>
-        </h2>
-
-        <p>
-          Discover exciting events happening around you.
-          Find your next experience.
-        </p>
-
+  <div class="section-container">
+    <div class="section-heading">
+      <div>
+        <span class="section-eyebrow">DON'T MISS OUT</span>
+        <h2>Upcoming Events</h2>
+        <p>Live approved events open for attendees and vendor registrations.</p>
       </div>
 
-      <a routerLink="/events" class="view-all-btn">
-        View All Events <span>→</span>
+      <a mat-stroked-button routerLink="/events" class="view-all-btn">
+        <span>View All Events</span>
+        <mat-icon>arrow_forward</mat-icon>
       </a>
-
     </div>
-
-
-    <!-- Loading State -->
 
     @if (isLoading()) {
+      <mat-card appearance="outlined" class="state-card app-surface-card">
+        <mat-spinner diameter="36"></mat-spinner>
+        <p>Loading upcoming events...</p>
+      </mat-card>
+    } @else if (errorMessage()) {
+      <mat-card appearance="outlined" class="state-card app-surface-card error">
+        <mat-icon class="state-icon">error_outline</mat-icon>
+        <p>{{ errorMessage() }}</p>
+        <button mat-flat-button (click)="loadUpcomingEvents()">Retry</button>
+      </mat-card>
+    } @else if (events().length > 0) {
+      <div class="events-grid">
+        @for (event of events(); track event.id) {
+          <mat-card appearance="outlined" class="event-card app-surface-card">
+            <div class="event-media">
+              @if (event.imageUrl) {
+                <img [src]="event.imageUrl" [alt]="event.name" loading="lazy" />
+              } @else {
+                <div class="event-media-placeholder" aria-hidden="true">
+                  <mat-icon>celebration</mat-icon>
+                  <span>A1 EVENTS</span>
+                </div>
+              }
 
-    <div class="events-message">
-      <span class="loading-spinner"></span>
-      Loading upcoming events...
-    </div>
-
-    }
-
-    <!-- Error State -->
-
-    @else if (errorMessage()) {
-
-    <div class="events-message error">
-      {{ errorMessage() }}
-    </div>
-
-    }
-
-    <!-- Events Available -->
-
-    @else if (events().length > 0) {
-
-    <div class="events-grid">
-
-      @for (event of events(); track event.id) {
-
-      <article class="event-card">
-
-        <!-- Event Image -->
-
-        <div class="event-image">
-
-          @if (event.imageUrl) {
-
-          <img [src]="event.imageUrl" [alt]="event.name" loading="lazy">
-
-          } @else {
-
-          <div class="event-image-placeholder">
-            <div class="placeholder-decoration"></div>
-            <span class="placeholder-icon">🎉</span>
-            <span class="placeholder-text">A1 EVENTS</span>
-          </div>
-
-          }
-
-          <!-- Date Badge -->
-
-          <div class="event-date">
-
-            <strong>
-              {{ event.eventDate | date:'dd' }}
-            </strong>
-
-            <span>
-              {{ event.eventDate | date:'MMM' }}
-            </span>
-
-          </div>
-
-        </div>
-
-
-        <!-- Event Details -->
-
-        <div class="event-content">
-
-          <h3>
-            {{ event.name }}
-          </h3>
-
-          <div class="event-meta-list">
-            <div class="event-meta-row">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"></path>
-                <circle cx="12" cy="11" r="2.2"></circle>
-              </svg>
-              <span>{{ event.location }}</span>
+              <div class="date-badge">
+                <strong>{{ event.eventDate | date:'dd' }}</strong>
+                <span>{{ event.eventDate | date:'MMM' }}</span>
+              </div>
             </div>
 
-            <div class="event-meta-row">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="3" y="4" width="18" height="17" rx="2.5"></rect>
-                <path d="M8 2v4M16 2v4M3 10h18"></path>
-              </svg>
-              <span>
-                {{ event.eventDate | date:'MMM d, y' }} &bull;
-                {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
-              </span>
-            </div>
-          </div>
+            <mat-card-content class="event-card-body">
+              <h3>{{ event.name }}</h3>
 
-          <p>
-            {{ event.description }}
-          </p>
+              <div class="meta-rows">
+                <div class="meta-row">
+                  <mat-icon>location_on</mat-icon>
+                  <span>{{ event.location }}</span>
+                </div>
+                <div class="meta-row">
+                  <mat-icon>calendar_today</mat-icon>
+                  <span>
+                    {{ event.eventDate | date:'MMM d, y' }} &bull;
+                    {{ formatTime(event.startTime) }} - {{ formatTime(event.endTime) }}
+                  </span>
+                </div>
+              </div>
 
-          <!-- Event Footer -->
+              <p class="event-summary">{{ event.description }}</p>
+            </mat-card-content>
 
-          <div class="event-footer">
-            <a [routerLink]="['/events', event.id]" class="event-details-btn">
-              View Details
-            </a>
-          </div>
-
-        </div>
-
-      </article>
-
-      }
-
-    </div>
-
+            <mat-card-actions class="event-card-actions">
+              <a
+                mat-stroked-button
+                [routerLink]="['/events', event.id]"
+                class="full-width-btn"
+              >
+                <span>View Details</span>
+                <mat-icon>arrow_forward</mat-icon>
+              </a>
+            </mat-card-actions>
+          </mat-card>
+        }
+      </div>
+    } @else {
+      <mat-card appearance="outlined" class="state-card app-surface-card">
+        <mat-icon class="state-icon">event_available</mat-icon>
+        <h3>No Upcoming Events</h3>
+        <p>There are no upcoming events scheduled right now. Check back soon.</p>
+      </mat-card>
     }
-
-    <!-- No Events -->
-
-    @else {
-
-    <div class="events-message">
-      <span class="empty-event-icon">🎉</span>
-
-      <h3>No Upcoming Events</h3>
-
-      <p>
-        There are no upcoming events at the moment.
-        Please check back soon!
-      </p>
-
-    </div>
-
-    }
-
   </div>
-
 </section>
 
+<!-- BECOME A VENDOR CTA -->
+<section class="vendor-cta-section">
+  <div class="section-container">
+    <mat-card appearance="outlined" class="vendor-cta-card">
+      <div class="vendor-cta-content">
+        <span class="section-eyebrow">GROW YOUR BUSINESS</span>
+        <h2>Are You a Vendor?</h2>
+        <p>
+          Join A1 Events and showcase your brand at upcoming expos, night
+          markets, and community festivals.
+        </p>
+      </div>
 
-<!-- =========================
-     BECOME A VENDOR SECTION
-========================= -->
-
-<!-- <section class="vendor-cta">
-
-  <div class="vendor-cta-container">
-
-    <div class="vendor-cta-content">
-      <span class="vendor-cta-label">GROW YOUR BUSINESS</span>
-
-      <h2>Are You a Vendor?</h2>
-
-      <p>
-        Join A1 Events and get featured in our upcoming events.
-        Reach more customers and grow your business.
-      </p>
-    </div>
-
-    <div class="vendor-cta-action">
-      <a routerLink="/vendor-register" class="vendor-apply-btn">
-        Apply Now <span>→</span>
+      <a mat-flat-button routerLink="/vendor-application" class="cta-btn">
+        <mat-icon>storefront</mat-icon>
+        <span>Apply as Vendor</span>
       </a>
-    </div>
-
+    </mat-card>
   </div>
+</section>
 
-</section> -->
-
-
-<!-- =========================
-     WEBSITE FOOTER
-========================= -->
-
+<!-- FOOTER -->
 <footer class="site-footer">
-
   <div class="footer-container">
-
-    <!-- Brand -->
     <div class="footer-brand">
-
       <a routerLink="/" class="footer-logo">
         <img src="/brand-logo.webp" alt="A1 Events logo" class="footer-logo-img" />
         <span>A1 Events</span>
       </a>
-
-      <p>
-        Connecting People Through Amazing Events
-      </p>
-
+      <p>Connecting people and local businesses through curated events.</p>
     </div>
 
-
-    <!-- Quick Links -->
     <div class="footer-column">
-
       <h3>Quick Links</h3>
-
-      <!-- <a routerLink="/">Home</a> -->
       <a routerLink="/events">Events</a>
       <a routerLink="/vendors">Vendors</a>
-      <!-- <a routerLink="/vendor-register">Apply as Vendor</a> -->
       <a routerLink="/about">Contact</a>
-
     </div>
 
-
-    <!-- Support -->
     <div class="footer-column">
-
       <h3>Support</h3>
-
       <a routerLink="/faq">FAQ</a>
-      <a routerLink="/terms">Terms & Conditions</a>
+      <a routerLink="/terms">Terms &amp; Conditions</a>
       <a routerLink="/privacy">Privacy Policy</a>
-
     </div>
-
   </div>
 
+  <mat-divider></mat-divider>
 
-  <!-- Copyright -->
   <div class="footer-bottom">
-
-    <p>
-      © {{ currentYear }} A1 Events. All rights reserved.
-    </p>
-
+    <p>&copy; {{ currentYear }} A1 Events. All rights reserved.</p>
   </div>
-
 </footer>

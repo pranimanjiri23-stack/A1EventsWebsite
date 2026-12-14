@@ -1,5 +1,5 @@
 <section class="login-page">
-  <div class="login-card">
+  <mat-card appearance="outlined" class="login-card app-surface-card">
     <div class="login-header">
       <a class="login-brand" routerLink="/">
         <img src="/brand-logo.webp" alt="A1 Events logo" class="login-brand-img" />
@@ -10,66 +10,91 @@
     </div>
 
     @if (isAuthenticated()) {
-    <div class="signed-in-state">
-      <p class="signed-in-message">
-        You are currently signed in as
-        <strong>{{ currentUser()?.username || 'User' }}</strong>.
-      </p>
+      <div class="signed-in-state">
+        <p class="signed-in-message">
+          You are currently signed in as
+          <strong>{{ currentUser()?.username || 'User' }}</strong>.
+        </p>
 
-      <div class="signed-in-actions">
-        <a routerLink="/admin" class="primary-btn">Go to Admin Dashboard</a>
-        <button type="button" class="secondary-btn" (click)="signOut()">
-          Sign Out
-        </button>
-      </div>
-    </div>
-    } @else {
-    @if (errorMessage()) {
-    <div class="alert-error" role="alert">
-      {{ errorMessage() }}
-    </div>
-    }
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
-      <div class="form-field">
-        <label for="username">Username</label>
-        <input id="username" type="text" formControlName="username" autocomplete="username"
-          placeholder="Enter your username" [class.invalid]="hasFieldError('username')" />
-        @if (hasFieldError('username')) {
-        <span class="field-error">Username is required.</span>
-        }
-      </div>
-
-      <div class="form-field">
-        <label for="password">Password</label>
-        <div class="password-input-wrapper">
-          <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
-            autocomplete="current-password" placeholder="Enter your password"
-            [class.invalid]="hasFieldError('password')" />
-          <button type="button" class="toggle-password-btn" (click)="togglePasswordVisibility()"
-            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'">
-            {{ showPassword() ? 'Hide' : 'Show' }}
+        <div class="signed-in-actions">
+          <a mat-flat-button routerLink="/admin" class="full-btn">
+            <mat-icon>dashboard</mat-icon>
+            <span>Go to Admin Dashboard</span>
+          </a>
+          <button mat-stroked-button type="button" class="full-btn" (click)="signOut()">
+            <mat-icon>logout</mat-icon>
+            <span>Sign Out</span>
           </button>
         </div>
-        @if (hasFieldError('password')) {
-        <span class="field-error">Password is required.</span>
-        }
       </div>
+    } @else {
+      @if (errorMessage()) {
+        <div class="alert-error" role="alert">
+          {{ errorMessage() }}
+        </div>
+      }
 
-      <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
-        @if (isSubmitting()) {
-        <span class="spinner" aria-hidden="true"></span>
-        Signing In...
-        } @else {
-        Sign In
-        }
-      </button>
-    </form>
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate class="login-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Username</mat-label>
+          <mat-icon matPrefix>person</mat-icon>
+          <input
+            matInput
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            placeholder="Enter your username"
+            required
+          />
+          @if (hasFieldError('username')) {
+            <mat-error>Username is required.</mat-error>
+          }
+        </mat-form-field>
 
-    <!-- <div class="login-footer">
+        <mat-form-field appearance="outline">
+          <mat-label>Password</mat-label>
+          <mat-icon matPrefix>lock</mat-icon>
+          <input
+            matInput
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          >
+            <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (hasFieldError('password')) {
+            <mat-error>Password is required.</mat-error>
+          }
+        </mat-form-field>
+
+        <button
+          mat-flat-button
+          type="submit"
+          class="submit-btn"
+          [disabled]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <mat-spinner diameter="18"></mat-spinner>
+            <span>Signing In...</span>
+          } @else {
+            <span>Sign In</span>
+          }
+        </button>
+      </form>
+
+      <div class="login-footer">
         <span>Interested in showcasing at our events?</span>
         <a routerLink="/vendor-application">Apply as Vendor</a>
-      </div> -->
+      </div>
     }
-  </div>
+  </mat-card>
 </section>
