@@ -109,6 +109,13 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'categories',
+        loadComponent: () =>
+          import('./pages/admin/categories/admin-categories').then(
+            (m) => m.AdminCategoriesComponent
+          )
+      },
+      {
         path: 'users',
         loadComponent: () =>
           import('./pages/admin/placeholder/admin-placeholder').then(

@@ -49,9 +49,9 @@ export class HomeComponent implements OnInit {
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    this.eventService.getEvents().subscribe({
+    this.eventService.getUpcomingEvents().subscribe({
       next: (response: Event[]) => {
-        console.log('Events API response:', response);
+        console.log('Upcoming Events API response:', response);
         const today = getTodayDateString();
 
         const upcomingEvents = response
@@ -62,7 +62,7 @@ export class HomeComponent implements OnInit {
         this.isLoading.set(false);
       },
       error: (error) => {
-        console.error('Error loading events:', error);
+        console.error('Error loading upcoming events:', error);
         this.errorMessage.set(
           'Unable to load upcoming events. Please try again later.'
         );
@@ -77,6 +77,7 @@ export class HomeComponent implements OnInit {
 
   private isApprovedUpcoming(event: Event, today: string): boolean {
     const eventDay = event.eventDate?.substring(0, 10) ?? '';
-    return isPublicEventStatus(event.status) && eventDay >= today;
+    const statusOk = !event.status || isPublicEventStatus(event.status);
+    return statusOk && eventDay >= today;
   }
 }

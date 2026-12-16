@@ -36,7 +36,7 @@ describe('HomeComponent', () => {
   it('displays all approved and published upcoming events sorted by date', () => {
     fixture.detectChanges();
 
-    const req = httpMock.expectOne(`${environment.apiUrl}/Events`);
+    const req = httpMock.expectOne(`${environment.apiUrl}/Events/upcoming`);
     req.flush([
       {
         id: 1,
@@ -117,7 +117,7 @@ describe('HomeComponent', () => {
   it('excludes cancelled and draft events from upcoming list', () => {
     fixture.detectChanges();
 
-    const req = httpMock.expectOne(`${environment.apiUrl}/Events`);
+    const req = httpMock.expectOne(`${environment.apiUrl}/Events/upcoming`);
     req.flush([
       {
         id: 10,

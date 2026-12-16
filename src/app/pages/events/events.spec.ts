@@ -35,6 +35,21 @@ describe('EventsPageComponent', () => {
   });
 
   it('splits public events into upcoming and expired sections', () => {
+    const upcomingReq = httpMock.expectOne(`${environment.apiUrl}/Events/upcoming`);
+    upcomingReq.flush([
+      {
+        id: 1,
+        name: 'Future Expo',
+        description: 'Open for applications.',
+        eventDate: '2099-05-10T00:00:00',
+        startTime: '10:00:00',
+        endTime: '18:00:00',
+        location: 'Mumbai',
+        imageUrl: null,
+        status: 'Published'
+      }
+    ]);
+
     const req = httpMock.expectOne(`${environment.apiUrl}/Events`);
     req.flush([
       {

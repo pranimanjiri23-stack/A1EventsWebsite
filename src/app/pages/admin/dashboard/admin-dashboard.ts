@@ -112,6 +112,7 @@ export class AdminDashboardComponent implements OnInit {
   private adminSearch = inject(AdminSearchService);
 
   readonly events = signal<EventItem[]>([]);
+  readonly upcomingEventsFromApi = signal<EventItem[] | null>(null);
   readonly vendors = signal<Vendor[]>([]);
   readonly applications = signal<VendorApplicationItem[]>([]);
   readonly categories = signal<Category[]>([]);
@@ -125,9 +126,17 @@ export class AdminDashboardComponent implements OnInit {
 
   readonly upcomingEvents = computed(() => {
     const today = getTodayDateString();
-    return this.events()
-      .filter((ev) => isPublicEventStatus(ev.status) && !isEventExpired(ev.eventDate, today))
-      .sort((a, b) => a.eventDate.localeCompare(b.eventDate));
+    const apiUpcoming = this.upcomingEventsFromApi();
+    const source =
+      apiUpcoming !== null
+        ? apiUpcoming.filter(
+            (ev) => (!ev.status || isPublicEventStatus(ev.status)) && !isEventExpired(ev.eventDate, today)
+          )
+        : this.events().filter(
+            (ev) => isPublicEventStatus(ev.status) && !isEventExpired(ev.eventDate, today)
+          );
+
+    return [...source].sort((a, b) => a.eventDate.localeCompare(b.eventDate));
   });
 
   readonly kpiCards = computed<KpiCard[]>(() => {
@@ -346,6 +355,9 @@ export class AdminDashboardComponent implements OnInit {
 
     forkJoin({
       events: this.eventService.getEvents(),
+      upcomingEvents: this.eventService
+        .getUpcomingEvents()
+        .pipe(catchError(() => of(null))),
       vendors: this.vendorService.getVendors(),
       applications: this.vendorService
         .getAllVendorApplications()
@@ -354,8 +366,9 @@ export class AdminDashboardComponent implements OnInit {
         .getActiveCategories()
         .pipe(catchError(() => of([] as Category[])))
     }).subscribe({
-      next: ({ events, vendors, applications, categories }) => {
+      next: ({ events, upcomingEvents, vendors, applications, categories }) => {
         this.events.set(events);
+        this.upcomingEventsFromApi.set(upcomingEvents);
         this.vendors.set(vendors);
         this.applications.set(applications);
         this.categories.set(categories);

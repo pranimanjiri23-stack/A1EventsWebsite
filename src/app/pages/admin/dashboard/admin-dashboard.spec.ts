@@ -60,6 +60,19 @@ describe('AdminDashboardComponent', () => {
         status: 'Published'
       }
     ]);
+    httpMock.expectOne(`${environment.apiUrl}/Events/upcoming`).flush([
+      {
+        id: 4,
+        name: 'NEW YEAR 2027',
+        description: 'Celebration event.',
+        eventDate: '2099-12-23T00:00:00',
+        startTime: '12:00:00',
+        endTime: '18:00:00',
+        location: 'Mumbai',
+        imageUrl: null,
+        status: 'Published'
+      }
+    ]);
     httpMock.expectOne(`${environment.apiUrl}/Vendor`).flush([
       {
         id: 1,

@@ -5,6 +5,14 @@ export interface Category {
   isActive: boolean;
 }
 
+export interface CreateCategoryRequest {
+  name: string;
+  description: string | null;
+  isActive: boolean;
+}
+
+export type UpdateCategoryRequest = CreateCategoryRequest;
+
 export interface Vendor {
   id: number;
   businessName: string;

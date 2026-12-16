@@ -126,10 +126,10 @@ export class VendorApplicationComponent implements OnInit {
       }
     });
 
-    this.eventService.getEvents().subscribe({
-      next: (allEvents) => {
-        const upcomingEvents = allEvents.filter(
-          (ev) => isPublicEventStatus(ev.status) && !isEventExpired(ev.eventDate)
+    this.eventService.getUpcomingEvents().subscribe({
+      next: (upcomingResponse) => {
+        const upcomingEvents = upcomingResponse.filter(
+          (ev) => (!ev.status || isPublicEventStatus(ev.status)) && !isEventExpired(ev.eventDate)
         );
         this.events.set(upcomingEvents);
         if (

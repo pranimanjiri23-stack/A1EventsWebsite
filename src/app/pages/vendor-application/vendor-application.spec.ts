@@ -38,7 +38,7 @@ describe('VendorApplicationComponent', () => {
     const catReq = httpMock.expectOne(`${environment.apiUrl}/Categories/active`);
     catReq.flush([{ id: 1, name: 'Food & Beverages', isActive: true }]);
 
-    const eventsReq = httpMock.expectOne(`${environment.apiUrl}/Events`);
+    const eventsReq = httpMock.expectOne(`${environment.apiUrl}/Events/upcoming`);
     eventsReq.flush([
       {
         id: 3,

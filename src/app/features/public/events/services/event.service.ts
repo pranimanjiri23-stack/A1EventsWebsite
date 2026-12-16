@@ -22,6 +22,10 @@ export class EventService {
     return this.http.get<Event[]>(this.apiUrl);
   }
 
+  getUpcomingEvents(): Observable<Event[]> {
+    return this.http.get<Event[]>(`${this.apiUrl}/upcoming`);
+  }
+
   getEventById(id: number): Observable<Event> {
     return this.http.get<Event>(`${this.apiUrl}/${id}`);
   }

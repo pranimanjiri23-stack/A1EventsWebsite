@@ -5,9 +5,11 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 import {
   Category,
+  CreateCategoryRequest,
   CreateVendorApplicationRequest,
   CreateVendorRequest,
   ReviewVendorApplicationRequest,
+  UpdateCategoryRequest,
   Vendor,
   VendorApplicationItem,
   VendorApplicationResponse,
@@ -20,8 +22,28 @@ import {
 export class VendorService {
   private http = inject(HttpClient);
 
+  getCategories(): Observable<Category[]> {
+    return this.http.get<Category[]>(`${environment.apiUrl}/Categories`);
+  }
+
   getActiveCategories(): Observable<Category[]> {
     return this.http.get<Category[]>(`${environment.apiUrl}/Categories/active`);
+  }
+
+  getCategoryById(id: number): Observable<Category> {
+    return this.http.get<Category>(`${environment.apiUrl}/Categories/${id}`);
+  }
+
+  createCategory(payload: CreateCategoryRequest): Observable<Category> {
+    return this.http.post<Category>(`${environment.apiUrl}/Categories`, payload);
+  }
+
+  updateCategory(id: number, payload: UpdateCategoryRequest): Observable<Category | void> {
+    return this.http.put<Category | void>(`${environment.apiUrl}/Categories/${id}`, payload);
+  }
+
+  deleteCategory(id: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/Categories/${id}`);
   }
 
   getVendors(): Observable<Vendor[]> {

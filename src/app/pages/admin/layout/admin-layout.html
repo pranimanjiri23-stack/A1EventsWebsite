@@ -22,7 +22,11 @@
           (click)="closeSidebar()"
         >
           <mat-icon class="nav-icon">
-            {{ item.icon === 'dashboard' ? 'dashboard' : 'event_note' }}
+            @switch (item.icon) {
+              @case ('dashboard') { dashboard }
+              @case ('events') { event_note }
+              @default { category }
+            }
           </mat-icon>
           <span class="nav-label">{{ item.label }}</span>
         </a>
