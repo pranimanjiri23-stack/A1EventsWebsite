@@ -67,6 +67,18 @@ describe('VendorApplicationComponent', () => {
     expect(component.currentStep()).toBe(1);
   });
 
+  it('enforces 10-digit numeric-only phone numbers', () => {
+    const fakeInput = { value: '98a76-5432109' } as HTMLInputElement;
+    component.onPhoneInput({ target: fakeInput } as unknown as Event);
+
+    expect(fakeInput.value).toBe('9876543210');
+    expect(component.form.controls.phone.value).toBe('9876543210');
+    expect(component.form.controls.phone.valid).toBe(true);
+
+    component.form.controls.phone.setValue('12345');
+    expect(component.form.controls.phone.valid).toBe(false);
+  });
+
   it('calls POST /api/Vendor then POST /api/VendorApplications on submit', () => {
     component.form.patchValue({
       businessName: 'Sunrise Cafe',

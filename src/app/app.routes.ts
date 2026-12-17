@@ -116,6 +116,13 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'vendors',
+        loadComponent: () =>
+          import('./pages/admin/vendors/admin-vendors').then(
+            (m) => m.AdminVendorsComponent
+          )
+      },
+      {
         path: 'users',
         loadComponent: () =>
           import('./pages/admin/placeholder/admin-placeholder').then(

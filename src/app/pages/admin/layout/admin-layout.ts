@@ -12,7 +12,7 @@ import { AdminSearchService } from '../services/admin-search.service';
 interface NavItem {
   label: string;
   route: string;
-  icon: 'dashboard' | 'events' | 'categories';
+  icon: 'dashboard' | 'events' | 'categories' | 'vendors';
   exact?: boolean;
 }
 
@@ -55,7 +55,8 @@ export class AdminLayoutComponent {
   protected readonly navItems: NavItem[] = [
     { label: 'Dashboard', route: '/admin', icon: 'dashboard', exact: true },
     { label: 'Events', route: '/admin/events', icon: 'events' },
-    { label: 'Categories', route: '/admin/categories', icon: 'categories' }
+    { label: 'Categories', route: '/admin/categories', icon: 'categories' },
+    { label: 'Vendor Management', route: '/admin/vendors', icon: 'vendors' }
   ];
 
   protected toggleSidebar(): void {

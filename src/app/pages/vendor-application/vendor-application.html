@@ -79,12 +79,15 @@
                     <input
                       matInput
                       type="tel"
+                      inputmode="numeric"
+                      maxlength="10"
                       formControlName="phone"
-                      placeholder="Enter phone number"
+                      (input)="onPhoneInput($event)"
+                      placeholder="Enter 10-digit phone number"
                       required
                     />
                     @if (hasError('phone', 1)) {
-                      <mat-error>Phone number is required (max 20 characters).</mat-error>
+                      <mat-error>Enter a valid 10-digit numeric phone number.</mat-error>
                     }
                   </mat-form-field>
 

@@ -10,6 +10,7 @@ import {
   CreateVendorRequest,
   ReviewVendorApplicationRequest,
   UpdateCategoryRequest,
+  UpdateVendorRequest,
   Vendor,
   VendorApplicationItem,
   VendorApplicationResponse,
@@ -60,6 +61,14 @@ export class VendorService {
 
   publishVendor(vendorId: number): Observable<void> {
     return this.http.put<void>(`${environment.apiUrl}/Vendor/${vendorId}/publish`, {});
+  }
+
+  unpublishVendor(vendorId: number): Observable<void> {
+    return this.http.put<void>(`${environment.apiUrl}/Vendor/${vendorId}/unpublish`, {});
+  }
+
+  updateVendor(id: number, payload: UpdateVendorRequest): Observable<VendorResponse | void> {
+    return this.http.put<VendorResponse | void>(`${environment.apiUrl}/Vendor/${id}`, payload);
   }
 
   getVendorApplicationsByEvent(eventId: number): Observable<VendorApplicationItem[]> {

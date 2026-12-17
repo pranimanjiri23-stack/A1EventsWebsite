@@ -25,7 +25,8 @@
             @switch (item.icon) {
               @case ('dashboard') { dashboard }
               @case ('events') { event_note }
-              @default { category }
+              @case ('categories') { category }
+              @default { storefront }
             }
           </mat-icon>
           <span class="nav-label">{{ item.label }}</span>

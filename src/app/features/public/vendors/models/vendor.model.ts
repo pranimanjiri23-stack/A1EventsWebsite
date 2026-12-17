@@ -58,6 +58,8 @@ export interface CreateVendorRequest {
   categoryId: number;
 }
 
+export type UpdateVendorRequest = CreateVendorRequest;
+
 export interface VendorResponse {
   id?: number;
   vendorId?: number;

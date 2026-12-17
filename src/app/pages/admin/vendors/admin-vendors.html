@@ -1,0 +1,424 @@
+<section class="vendors-page">
+  <div class="vendors-header">
+    <div>
+      <h1>Vendor Management</h1>
+      <p>Edit registered vendor profiles and manage publish status across events.</p>
+    </div>
+
+    <button mat-stroked-button type="button" (click)="loadData()" [disabled]="isLoading()">
+      <mat-icon>refresh</mat-icon>
+      <span>Refresh</span>
+    </button>
+  </div>
+
+  @if (feedbackMessage()) {
+    <div class="feedback-banner" [class]="feedbackTone()" role="status">
+      <mat-icon>
+        {{ feedbackTone() === 'error' ? 'error_outline' : 'check_circle_outline' }}
+      </mat-icon>
+      <span>{{ feedbackMessage() }}</span>
+      <button
+        mat-icon-button
+        type="button"
+        class="dismiss-btn"
+        (click)="dismissFeedback()"
+        aria-label="Dismiss message"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+
+  <mat-card class="vendors-card app-surface-card" appearance="outlined">
+    <div class="table-toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          type="search"
+          placeholder="Search by business, contact, phone, email..."
+          [value]="searchTerm()"
+          (input)="onSearchInput($event)"
+        />
+      </mat-form-field>
+
+      <div class="toolbar-right">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filter-field">
+          <mat-label>Category</mat-label>
+          <mat-select
+            [value]="categoryFilter()"
+            (selectionChange)="categoryFilter.set($event.value)"
+            aria-label="Filter vendors by category"
+          >
+            <mat-option [value]="0">All Categories</mat-option>
+            @for (cat of categories(); track cat.id) {
+              <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="status-field">
+          <mat-label>Status</mat-label>
+          <mat-select
+            [value]="statusFilter()"
+            (selectionChange)="statusFilter.set($event.value)"
+            aria-label="Filter vendors by publish status"
+          >
+            <mat-option value="All">All Statuses</mat-option>
+            <mat-option value="Published">Published</mat-option>
+            <mat-option value="Unpublished">Unpublished</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    @if (isLoading()) {
+      <div class="state-box">
+        <mat-spinner diameter="34"></mat-spinner>
+        <span>Loading vendors...</span>
+      </div>
+    } @else if (loadError()) {
+      <div class="state-box error">
+        <mat-icon class="state-icon">error_outline</mat-icon>
+        <p>{{ loadError() }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="loadData()">Try Again</button>
+      </div>
+    } @else if (filteredVendors().length === 0) {
+      <div class="state-box empty">
+        <mat-icon class="state-icon">storefront</mat-icon>
+        <h3>No vendors found</h3>
+        <p>Try adjusting your search or filter criteria.</p>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table class="vendors-table">
+          <thead>
+            <tr>
+              <th>Vendor</th>
+              <th>Contact</th>
+              <th>Category</th>
+              <th>Applications</th>
+              <th>Status</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of filteredVendors(); track row.id) {
+              <tr>
+                <td>
+                  <div class="vendor-cell">
+                    @if (row.logoUrl) {
+                      <img [src]="row.logoUrl" [alt]="row.businessName" class="vendor-logo" />
+                    } @else {
+                      <span class="vendor-initials">{{ getInitials(row.businessName) }}</span>
+                    }
+                    <div class="vendor-meta">
+                      <strong>{{ row.businessName }}</strong>
+                      <span>{{ row.contactPerson || '—' }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div class="contact-cell">
+                    <span>{{ row.phone || '—' }}</span>
+                    <small>{{ row.email || '—' }}</small>
+                  </div>
+                </td>
+                <td>{{ row.categoryName }}</td>
+                <td>
+                  <button
+                    mat-button
+                    type="button"
+                    class="apps-pill-btn"
+                    (click)="openApplicationsModal(row)"
+                    matTooltip="View event applications for this vendor"
+                  >
+                    <mat-icon>assignment</mat-icon>
+                    <span>
+                      {{ row.totalApplications }} total ({{ row.approvedApplications }} approved)
+                    </span>
+                  </button>
+                </td>
+                <td>
+                  <span
+                    class="status-chip"
+                    [class.approved]="row.published"
+                    [class.pending]="!row.published"
+                  >
+                    {{ row.published ? 'Published' : 'Unpublished' }}
+                  </span>
+                </td>
+                <td class="actions-col">
+                  <div class="row-actions">
+                    @if (row.published) {
+                      <button
+                        mat-stroked-button
+                        color="warn"
+                        type="button"
+                        class="toggle-pub-btn"
+                        [disabled]="updatingPublishId() === row.id"
+                        (click)="unpublishVendor(row)"
+                        matTooltip="Unpublish vendor and all its event applications"
+                      >
+                        <mat-icon>unpublished</mat-icon>
+                        <span>Unpublish</span>
+                      </button>
+                    } @else {
+                      <button
+                        mat-stroked-button
+                        color="primary"
+                        type="button"
+                        class="toggle-pub-btn"
+                        [disabled]="updatingPublishId() === row.id"
+                        (click)="publishVendor(row)"
+                        matTooltip="Publish vendor"
+                      >
+                        <mat-icon>publish</mat-icon>
+                        <span>Publish</span>
+                      </button>
+                    }
+
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="edit-btn"
+                      matTooltip="Edit vendor details"
+                      aria-label="Edit vendor"
+                      (click)="openEditModal(row)"
+                    >
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </mat-card>
+
+  <!-- Edit Vendor Modal -->
+  @if (editingVendor(); as target) {
+    <div class="modal-backdrop" (click)="closeEditModal()">
+      <mat-card
+        class="modal-dialog app-surface-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vendor-edit-modal-title"
+        appearance="outlined"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="vendor-edit-modal-title">Edit Vendor</h2>
+            <p>Update profile information for <strong>{{ target.businessName }}</strong>.</p>
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeEditModal()"
+            aria-label="Close edit vendor modal"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <form [formGroup]="vendorForm" (ngSubmit)="submitVendorForm()" novalidate class="modal-form">
+          <div class="form-grid">
+            <mat-form-field appearance="outline">
+              <mat-label>Business Name</mat-label>
+              <input matInput formControlName="businessName" placeholder="Business name" required />
+              @if (hasFieldError('businessName')) {
+                <mat-error>Business name must be 2–200 characters.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Contact Person</mat-label>
+              <input matInput formControlName="contactPerson" placeholder="Contact person" required />
+              @if (hasFieldError('contactPerson')) {
+                <mat-error>Contact person must be 2–150 characters.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input
+                matInput
+                type="tel"
+                inputmode="numeric"
+                maxlength="10"
+                formControlName="phone"
+                (input)="onPhoneInput($event)"
+                placeholder="10-digit phone number"
+                required
+              />
+              @if (hasFieldError('phone')) {
+                <mat-error>Enter a valid 10-digit numeric phone number.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email" placeholder="Email" required />
+              @if (hasFieldError('email')) {
+                <mat-error>Enter a valid email address.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Category</mat-label>
+              <mat-select formControlName="categoryId" required>
+                <mat-option [value]="0" disabled>Select a category</mat-option>
+                @for (cat of categories(); track cat.id) {
+                  <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+                }
+              </mat-select>
+              @if (hasFieldError('categoryId')) {
+                <mat-error>Please select a category.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Description</mat-label>
+              <textarea
+                matInput
+                rows="3"
+                formControlName="description"
+                placeholder="Vendor description..."
+              ></textarea>
+              @if (hasFieldError('description')) {
+                <mat-error>Description cannot exceed 1000 characters.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="full">
+              <mat-label>Logo URL (optional)</mat-label>
+              <input matInput type="url" formControlName="logoUrl" placeholder="https://..." />
+              @if (hasFieldError('logoUrl')) {
+                <mat-error>Enter a valid http:// or https:// URL.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Website URL (optional)</mat-label>
+              <input matInput type="url" formControlName="websiteUrl" placeholder="https://..." />
+              @if (hasFieldError('websiteUrl')) {
+                <mat-error>Enter a valid http:// or https:// URL.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Instagram URL (optional)</mat-label>
+              <input matInput type="url" formControlName="instagramUrl" placeholder="https://..." />
+              @if (hasFieldError('instagramUrl')) {
+                <mat-error>Enter a valid http:// or https:// URL.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          @if (submitError()) {
+            <div class="modal-alert-error" role="alert">
+              <mat-icon>error_outline</mat-icon>
+              <span>{{ submitError() }}</span>
+            </div>
+          }
+
+          <div class="modal-footer">
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="closeEditModal()"
+              [disabled]="isSubmitting()"
+            >
+              Cancel
+            </button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="isSubmitting()">
+              @if (isSubmitting()) {
+                <span class="btn-busy">
+                  <mat-spinner diameter="18"></mat-spinner>
+                  <span>Saving...</span>
+                </span>
+              } @else {
+                <span>Save Changes</span>
+              }
+            </button>
+          </div>
+        </form>
+      </mat-card>
+    </div>
+  }
+
+  <!-- Vendor Applications Inspection Modal -->
+  @if (inspectingVendor(); as vendorRow) {
+    <div class="modal-backdrop" (click)="closeApplicationsModal()">
+      <mat-card
+        class="modal-dialog apps-dialog app-surface-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="vendor-apps-modal-title"
+        appearance="outlined"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="vendor-apps-modal-title">Applied Events</h2>
+            <p>Event applications submitted by <strong>{{ vendorRow.businessName }}</strong>.</p>
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeApplicationsModal()"
+            aria-label="Close vendor applications modal"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <mat-divider></mat-divider>
+
+        <div class="modal-body-pad">
+          @if (vendorRow.applicationsList.length === 0) {
+            <div class="state-box empty compact">
+              <mat-icon class="state-icon">inbox</mat-icon>
+              <h3>No event applications</h3>
+              <p>This vendor has not applied to any events yet.</p>
+            </div>
+          } @else {
+            <div class="table-scroll">
+              <table class="vendors-table">
+                <thead>
+                  <tr>
+                    <th>Event</th>
+                    <th>Applied On</th>
+                    <th>Application Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (app of vendorRow.applicationsList; track app.id) {
+                    <tr>
+                      <td><strong>{{ app.eventName }}</strong></td>
+                      <td>{{ app.appliedAt ? (app.appliedAt | date: 'mediumDate') : '—' }}</td>
+                      <td>
+                        <span class="status-chip" [class]="getApplicationStatusClass(app.status)">
+                          {{ app.status }}
+                        </span>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        <div class="modal-footer modal-footer-pad">
+          <button mat-stroked-button type="button" (click)="closeApplicationsModal()">Close</button>
+        </div>
+      </mat-card>
+    </div>
+  }
+</section>

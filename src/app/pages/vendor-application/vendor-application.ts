@@ -78,7 +78,7 @@ export class VendorApplicationComponent implements OnInit {
   readonly form = this.fb.nonNullable.group({
     businessName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200)]],
     contactPerson: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(150)]],
-    phone: ['', [Validators.required, Validators.maxLength(20)]],
+    phone: ['', [Validators.required, Validators.pattern(/^\d{10}$/)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(200)]],
     description: ['', [Validators.maxLength(1000)]],
     categoryId: [0, [Validators.required, Validators.min(1)]],
@@ -163,6 +163,15 @@ export class VendorApplicationComponent implements OnInit {
   ): boolean {
     const control = this.form.controls[field];
     return control.invalid && (control.touched || this.stepAttempted()[step]);
+  }
+
+  onPhoneInput(event: globalThis.Event): void {
+    const input = event.target as HTMLInputElement;
+    const digits = input.value.replace(/\D/g, '').slice(0, 10);
+    if (input.value !== digits) {
+      input.value = digits;
+    }
+    this.form.controls.phone.setValue(digits, { emitEvent: true });
   }
 
   onStepSelectionChange(index: number): void {
