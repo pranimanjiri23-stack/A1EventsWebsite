@@ -28,6 +28,12 @@
         </div>
       </div>
     } @else {
+      @if (sessionExpiredNotice()) {
+        <div class="alert-warning" role="status">
+          {{ sessionExpiredNotice() }}
+        </div>
+      }
+
       @if (errorMessage()) {
         <div class="alert-error" role="alert">
           {{ errorMessage() }}

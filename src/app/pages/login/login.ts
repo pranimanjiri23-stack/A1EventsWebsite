@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -27,7 +27,7 @@ import { AuthService } from '../../features/auth/services/auth.service';
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -40,6 +40,18 @@ export class LoginComponent {
   readonly showPassword = signal(false);
   readonly submitted = signal(false);
   readonly errorMessage = signal('');
+  readonly sessionExpiredNotice = signal('');
+
+  ngOnInit(): void {
+    this.authService.ensureValidSession();
+    const reason = this.route.snapshot.queryParamMap.get('reason');
+    if (reason === 'expired' || this.authService.sessionExpired()) {
+      this.sessionExpiredNotice.set(
+        'Your session expired after 1 hour of inactivity. Please sign in again.'
+      );
+      this.authService.clearExpiredFlag();
+    }
+  }
 
   readonly loginForm = this.fb.nonNullable.group({
     username: ['', [Validators.required]],
@@ -58,6 +70,7 @@ export class LoginComponent {
   onSubmit(): void {
     this.submitted.set(true);
     this.errorMessage.set('');
+    this.sessionExpiredNotice.set('');
 
     const rawUsername = this.loginForm.controls.username.value.trim();
     if (rawUsername !== this.loginForm.controls.username.value) {
